@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Draw on Liquidity · ICT 2022</title>
+<style>
+*{box-sizing:border-box}
+:root{font:15px/1.5 system-ui,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:#142f40;--muted:#51677a;--green:#066959;--light:#e4f5ee;--line:#d7e1e7}
+body{margin:0;background:#f2f5f6}
+main{max-width:1330px;padding:24px 36px 30px;margin:auto}
+header,.top,.line,.nav,.clock,.bar,.jump,.head,.tag,.legend,.key{display:flex;align-items:center;gap:9px}
+header,.top,.line,.head,.key{justify-content:space-between;flex-wrap:wrap}
+header{font-size:13px;border-bottom:1px solid #ccd9dd;padding-bottom:15px;color:var(--muted)}
+.tag,.eyebrow,th{font-size:11px;font-weight:730;letter-spacing:1.45px;text-transform:uppercase;color:var(--green)}
+.tag svg{width:25px;height:23px}
+.top{margin:18px 0 17px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,3vw,38px);letter-spacing:-1.5px;line-height:1.13}
+h2{font-size:19px;line-height:1.25;letter-spacing:-.5px}
+#sub,.helper,footer{font-size:13px;color:var(--muted)}
+#sub{margin-top:5px}
+button,select{font:600 13px system-ui;color:#173449;background:white;border:1px solid #c6d3da;border-radius:8px;padding:9px 12px;cursor:pointer}
+button:disabled{opacity:.35;cursor:default}
+button:enabled:hover{border-color:#618f91;background:#edf6f7}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #28a692;outline-offset:2px}
+button[aria-pressed=true]{background:#133a49;color:white;border-color:#133a49}
+.nav{max-width:100%}
+select{min-width:0;max-width:100%}
+.arrow{font-size:18px;padding:7px 12px;line-height:1.15}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:15px}
+article,aside,.audit,#empty{border:1px solid var(--line);background:white;min-width:0;border-radius:15px;padding:20px}
+.clock{gap:0}
+.clock button{font-size:12px;padding:6px 10px;border-radius:0 7px 7px 0}
+.clock button:first-child{border-radius:7px 0 0 7px}
+#instrument{font-size:16px;font-weight:700;overflow-wrap:anywhere}
+.legend{font-size:12px;color:var(--muted);gap:8px 18px;flex-wrap:wrap;margin:12px 0 4px}
+.legend b{display:inline-block;width:16px;vertical-align:middle;margin:0 5px 2px 0}
+.raid{border-top:2px dashed #be7b34}.target{border-top:2px solid #00796a}.zone{height:9px;background:#e9e8fc;border:1px solid #9689da}
+#plot{overflow-x:auto;overscroll-behavior-x:contain}
+#chart{display:block;touch-action:pan-x pan-y}
+#readout{font:13px/1.4 Consolas,monospace;white-space:pre-wrap;color:var(--muted);padding:4px 0 11px}
+.bar{border-top:1px solid var(--line);padding-top:12px}
+.bar input{accent-color:var(--green);min-width:30px;flex:1}
+#time{font-size:13px;font-weight:650}
+.jump{flex-wrap:wrap;margin-top:12px;gap:6px}
+.jump button{font-size:12px;padding:7px 10px}
+#phase{font-size:14px;margin-top:12px}
+.head{margin-bottom:14px}
+#side{background:var(--light);color:var(--green);padding:4px 9px;font-size:12px;font-weight:700;border-radius:6px}
+#side.down{color:#963f37;background:#faeae7}
+#value{font-size:30px;line-height:1.15;font-weight:700;letter-spacing:-1.2px;margin:6px 0}
+#summary{font-size:14px;color:#385266}
+#options{display:grid;gap:8px;max-height:270px;overflow-y:auto;margin:16px 0}
+#options button{padding:12px;text-align:left;border-radius:10px}
+#options button[aria-pressed=true]{background:var(--light);border-color:#89c3b4;color:#085e51}
+.key{font-size:14px}
+#options small{display:block;font-size:12px;font-weight:500;margin-top:4px}
+#context{font-size:13px;line-height:1.58;padding:13px;background:#f3f6f8;border-radius:9px}
+.audit{margin-top:15px}
+.audit .line{margin-bottom:12px}
+.table{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}
+td,th{padding:10px 12px;border-bottom:1px solid #e1e9ed;white-space:nowrap}
+td:first-child{font-weight:650}
+th{color:#4f6b7c;font-size:10px;background:#f5f8fa}
+.good{color:#016a58;font-weight:650}
+.skip{color:#95511d}
+#coverage{margin-top:10px}
+footer{margin-top:16px}
+[hidden]{display:none!important}
+@media(max-width:900px){main{padding:16px}.grid{grid-template-columns:1fr}article,aside,.audit{padding:15px}}
+@media(max-width:560px){main{padding:12px}.nav{width:100%;gap:5px}select{flex:1}article,aside,.audit{padding:12px}.bar{gap:5px}.bar button{padding:6px 9px}.top{gap:16px}.legend{gap:6px 12px}#readout{font-size:12px}.table{margin:0 -4px}td,th{padding:9px 7px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="tag"><svg viewBox="0 0 26 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 18h24M1 12h17M1 6h10"/><circle cx="21" cy="6" r="3"/></svg>ICT 2022 &nbsp;/&nbsp; Setup review</div><div id="info"></div></header>
+<div class="top">
+ <div><h1>Draw on Liquidity</h1><p id="sub">Which levels were still untouched when this setup closed?</p></div>
+ <div id="nav" class="nav"><button class="arrow" id="prev" aria-label="Previous setup">&#8592;</button>
+ <select id="cases" aria-label="Setup by New York date"></select>
+ <button class="arrow" id="next" aria-label="Next setup">&#8594;</button></div>
+</div>
+<div id="empty" hidden><h2>No matching setups</h2><p>Check the data window and filters. Use --dol report to include setups without eligible levels.</p></div>
+<div id="body">
+<div class="grid">
+ <article>
+  <div class="line"><div id="instrument"></div><div class="clock"><button id="ny" aria-pressed="true">New York</button><button id="rw" aria-pressed="false">Kigali</button></div></div>
+  <div class="legend"><span><b class="raid"></b>Swept level</span><span><b class="zone"></b><span id="area"></span></span><span><b class="target"></b>Selected target</span></div>
+  <div id="plot"><svg id="chart" role="img" aria-label="Closed candles, sweep and selected price objective"></svg></div>
+  <div id="readout"></div>
+  <div class="bar"><button class="arrow" id="back" aria-label="Previous candle">&#8249;</button><input id="slider" type="range" aria-label="Replay through close"><button class="arrow" id="forward" aria-label="Next candle">&#8250;</button><span id="time"></span></div>
+  <div class="jump" id="steps"></div>
+  <p id="phase" aria-live="polite"></p>
+ </article>
+ <aside>
+  <div class="head"><span class="eyebrow">Potential targets</span><span id="side"></span></div>
+  <h2 id="heading"></h2>
+  <div id="value"></div>
+  <p id="summary"></p>
+  <div id="options"></div>
+  <p id="context"></p>
+ </aside>
+</div>
+<section class="audit" id="audit">
+ <div class="line"><h2>Level checks</h2><p class="helper" id="range"></p></div>
+ <div class="table"><table><thead><tr><th>Source</th><th>Price or band</th><th>Source opens</th><th id="known"></th><th>First contact</th><th>Decision</th></tr></thead><tbody id="records"></tbody></table></div>
+ <p class="helper" id="coverage"></p>
+</section>
+</div>
+<footer>Chart ticks use candle opens. Replay steps use closes. Dates in the selector follow New York. Distance is in price points from the setup close. These levels are hypotheses and do not reveal actual orders or predict a price move.</footer>
+</main>
+<script id="data" type="application/json">__REVIEW_DATA__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),text=(id,v)=>$(id).textContent=v;
+const data=JSON.parse($('data').textContent),cases=data.cases,chart=$('chart');
+const fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:10});
+const names={PDH:'Previous day high',PDL:'Previous day low','Session H':'Session high','Session L':'Session low','15m H':'15-minute high','15m L':'15-minute low',EQH:'Equal highs',EQL:'Equal lows'};
+const reason={absent:'No confirmed level',not_closed:'Range still open',incomplete_range:'Missing range data',history_gap:'Gap in later data',unconfirmed:'Swing unverified',touched:'Already touched',passed:'Gapped past',wrong_side:'Behind the close'};
+const make=(tag,parent,value,cls)=>{const el=document.createElement(tag);if(value!=null)el.textContent=value;if(cls)el.className=cls;parent.appendChild(el);return el};
+const pressed=(el,v)=>el.setAttribute('aria-pressed',String(v));
+let current=0,at=0,zone=0,chosen=1,items=[],levels=[];
+text('info',(data.demo?'Fictional examples':'Historical review')+'   /   '+cases.length+(cases.length===1?' setup':' setups')+'   /   '+cases.filter(c=>c.row.dol_count).length+' with targets');
+text('instrument',data.symbol+'   /   '+data.minutes+' min');
+function svg(tag,attrs,v){
+ const e=document.createElementNS('http://www.w3.org/2000/svg',tag);
+ for(const [key,value] of Object.entries(attrs))e.setAttribute(key,value);
+ if(v!=null)e.textContent=v;
+ chart.appendChild(e);return e;
+}
+function draw(){
+ if(!cases.length)return;
+ const {row:r,pos:p,bars}=cases[current],visible=bars.slice(0,at+1);
+ const selected=at===p.end?levels[chosen-1]:null;
+ const prices=visible.flatMap(b=>b.p.map(Number)).concat(Number(r.swept_level));
+ if(selected)prices.push(+selected.price);
+ const top=Math.max(...prices),bottom=Math.min(...prices),span=top-bottom||1;
+ const width=Math.max(305,$('plot').clientWidth,visible.length*14+97),height=Math.max(302,Math.min(417,Math.round(window.innerHeight*.425)));
+ const right=width-83,dx=(right-9)/visible.length,bw=Math.min(22,dx*.57);
+ const x=i=>9+(i+.5)*dx,y=n=>35+(top-Number(n))/span*(height-85);
+ chart.replaceChildren();chart.setAttribute('width',width);chart.setAttribute('height',height);chart.setAttribute('viewBox',[0,0,width,height].join(' '));
+ const line=(x1,y1,x2,y2,stroke,sw=1,dash='')=>svg('line',{x1,y1,x2,y2,stroke,'stroke-width':sw,'stroke-dasharray':dash});
+ const label=(x,y,s,fill='#4c6574',anchor='start')=>svg('text',{x,y,fill,'font-size':11,'text-anchor':anchor},s);
+ const raw=span/5,mag=10**Math.floor(Math.log10(raw)),tick=mag*([1,2,2.5,5,10].find(i=>i>=raw/mag)||10);
+ for(let i=0;i<8;i++){
+   const v=(Math.ceil(bottom/tick)+i)*tick;if(v>top)break;
+   line(7,y(v),right,y(v),'#e1e9ee');
+   if((!selected||Math.abs(y(v)-y(selected.price))>17)&&Math.abs(y(v)-y(r.swept_level))>15)label(right+9,y(v)+4,fmt(v));
+ }
+ const breaker='breaker_low' in r,from=breaker?p.ready:p.fvg;
+ if(from!=null&&at>=from){
+   const h=breaker?r.breaker_high:r.gap_high,l=breaker?r.breaker_low:r.gap_low;
+   svg('rect',{x:x(from)-dx*.48,y:y(h),width:right-x(from)+dx*.48,height:Math.max(1.5,y(l)-y(h)),fill:'#e9e8fc',stroke:'#9689da',rx:2});
+ }
+ const raid=y(r.swept_level);
+ line(7,raid,right,raid,'#b7732b',1.5,'5 4');
+ label(right+9,raid+4,fmt(r.swept_level),'#924e14');
+ const spacing=Math.max(1,Math.ceil(54/dx));
+ visible.forEach((bar,i)=>{
+   const [o,h,l,c]=bar.p.map(Number),color=c>=o?'#138276':'#c55347';
+   line(x(i),y(h),x(i),y(l),color,1.7);
+   svg('rect',{x:x(i)-bw/2,y:Math.min(y(o),y(c)),width:bw,height:Math.max(1.5,Math.abs(y(o)-y(c))),fill:color,rx:1.2});
+   if((at-i)%spacing===0&&x(i)>20)label(x(i),height-14,bar.t[zone],'#586f7d','middle');
+ });
+ const bullish=r.direction==='bullish',ty=y(bars[p.sweep].p[bullish?2:1]);
+ svg('circle',{cx:x(p.sweep),cy:ty,r:4,fill:'white',stroke:'#b26619','stroke-width':2.2});
+ if(selected){
+   const yy=y(selected.price);
+   line(7,yy,right,yy,'#007867',2);
+   svg('rect',{x:right,y:yy-11,width:82,height:22,rx:5,fill:'#066959'});
+   label(right+41,yy+4,fmt(selected.price),'white','middle');
+   const last=y(r.dol_close);
+   svg('circle',{cx:x(at),cy:last,r:4.2,fill:'white',stroke:'#143947','stroke-width':2});
+ }
+ const cursor=svg('line',{y1:12,y2:height-34,stroke:'#6b93a5','stroke-dasharray':'3 4',visibility:'hidden'});
+ function read(i){const b=bars[i],a=b.p.map(fmt);text('readout',b.t[zone]+'   O '+a[0]+'   H '+a[1]+'   L '+a[2]+'   C '+a[3])}
+ chart.onpointermove=e=>{
+   const i=Math.max(0,Math.min(at,Math.floor((e.clientX-chart.getBoundingClientRect().left-9)/dx)));
+   cursor.setAttribute('visibility','visible');cursor.setAttribute('x1',x(i));cursor.setAttribute('x2',x(i));read(i);
+ };
+ chart.onpointerleave=()=>{cursor.setAttribute('visibility','hidden');read(at)};
+ read(at);$('plot').scrollLeft=width;
+}
+function audit(r){
+ const local=zone?'Kigali':'NY';
+ const stamp=(item,field)=>{const v=item[field+(zone?'_kigali':'_ny')];return v?v.slice(5,10)+'  '+v.slice(11,16):'—'};
+ text('known','Known · '+local);
+ text('range','Reference range   '+r.dol_range_ny+' NY   /   Prior weekday   09:30–16:00 NY');
+ $('records').replaceChildren();
+ for(const a of items){
+   const row=make('tr',$('records'));
+   make('td',row,names[a.source]||a.source);
+   let price=a.price===null?'—':fmt(a.price);
+   if(a.inner!=null && +a.inner!==+a.price)price=[a.price,a.inner].map(Number).sort((a,b)=>a-b).map(fmt).join(' – ');
+   const opens=zone?a.opens_kigali:a.opens_ny;
+   make('td',row,price);
+   make('td',row,opens.map(v=>v.slice(5,10)+'  '+v.slice(11,16)).join('  /  ')||'—');
+   make('td',row,stamp(a,'known'));make('td',row,stamp(a,'contact'));
+   const state=a.rank?'Target '+a.rank+(a.partial?' · partial data':''):reason[a.state];
+   make('td',row,state,a.rank&&!a.partial?'good':'skip');
+ }
+ text('coverage',(r.dol_coverage==='strict'?'Strict coverage. Gaps after a reference window rule out that level.':'Observed coverage. Prior-day levels may be based on incomplete later history. Missing bars could conceal a touch.')+' An exact touch counts, including the near edge of an equal-high or equal-low band.');
+}
+function showLevel(){
+ const r=cases[current].row,l=levels[chosen-1],up=r.direction==='bullish';
+ text('heading','Target '+chosen+' of '+levels.length+' · '+l.sources.join(' + '));
+ text('value',fmt(l.price));
+ text('summary',fmt(l.distance)+' points '+(up?'above':'below')+' the close of '+fmt(r.dol_close)+'.');
+ let context=l.sources.map(s=>names[s]).join(' and ')+(l.sources.length>1?' share this price. They count as one target.':' remained untouched through the setup close.');
+ if(l.sources.includes('EQH')||l.sources.includes('EQL'))context+=' The chart marks the outer edge of the pair.';
+ if(l.partial)context+=' Some later bars are missing. An unseen touch is possible.';
+ text('context',context);
+ for(const b of $('options').children)pressed(b,+b.value===chosen);
+ draw();
+}
+function update(){
+ const {row:r,pos:p,bars}=cases[current],end=at===p.end,up=r.direction==='bullish',breaker='breaker_low' in r;
+ $('slider').value=at;$('back').disabled=at===p.sweep;$('forward').disabled=end;
+ text('time',bars[at].end[zone]+' close');pressed($('ny'),!zone);pressed($('rw'),!!zone);
+ text('area',breaker?'Breaker zone':'Fair value gap');
+ text('side',up?'Bullish':'Bearish');$('side').className=up?'':'down';
+ $('audit').hidden=!end;$('options').replaceChildren();$('records').replaceChildren();
+ for(const b of $('steps').children)pressed(b,+b.value===at);
+ const sweep='Price moved '+(up?'below':'above')+' the 15-minute '+(up?'low':'high')+' at '+fmt(r.swept_level)+'.';
+ let phase=sweep;
+ if(at>=p.ready)phase=breaker?'The prior block failed. Watch for a return to the shaded zone.':'The structure shift and fair value gap are confirmed. Watch for a later return.';
+ else if(p.mss!=null&&at>=p.mss)phase='Price broke the internal swing with displacement. The gap still needs confirmation.';
+ if(end)phase=(breaker?'The breaker held. ':'The setup passed its retest rules. ')+sweep+' '+(levels.length?'Select a target to see it on the chart.':'See the level checks below.');
+ if(r.eq_status&&end)phase+=' Sweep check · '+(r.eq_kind||'No matching pair')+' '+(r.eq_kind?r.eq_status.replaceAll('_',' '):'');
+ text('phase',phase);
+ if(!end){
+   text('heading','Waiting for the setup');text('value','—');
+   text('summary','Levels are checked at the setup close.');
+   text('context','The final candle can still touch a potential target. Step forward to see which levels remain.');
+   draw();return;
+ }
+ audit(r);
+ if(!levels.length){
+   text('heading','No eligible target');text('value','—');text('summary','Setup close   '+fmt(r.dol_close));
+   text('context','The scanner found no untouched level with enough evidence. The require filter would exclude this setup.');
+   draw();return;
+ }
+ levels.forEach((l,i)=>{
+   const b=make('button',$('options'));b.value=i+1;b.onclick=()=>{chosen=i+1;showLevel()};
+   const key=make('span',b,null,'key');make('span',key,(i+1)+'  ·  '+l.sources.join(' + '));make('span',key,fmt(l.price));
+   make('small',b,fmt(l.distance)+' points from close'+(l.partial?' · partial data':''));
+ });
+ showLevel();
+}
+function jump(n){at=n;update()}
+function select(index){
+ current=index;chosen=1;
+ const {row:r,pos:p,bars}=cases[index];
+ items=JSON.parse(r.dol_audit);levels=[];
+ for(const a of items){
+   if(!a.rank)continue;
+   const l=levels[a.rank-1]??={price:a.price,distance:Math.abs(Number(a.price)-Number(r.dol_close)),sources:[],partial:false};
+   if(!l.sources.includes(a.source))l.sources.push(a.source);
+   l.partial=l.partial||a.partial;
+ }
+ $('cases').selectedIndex=index;$('prev').disabled=index===0;$('next').disabled=index===cases.length-1;
+ $('slider').min=p.sweep;$('slider').max=p.end;
+ const events=new Map([[p.sweep,'Sweep']]);
+ if(p.mss!=null)events.set(p.mss,'Structure shift');
+ if('breaker_low' in r)events.set(p.ready,'Block failed');
+ else if(p.fvg!=null)events.set(p.fvg,events.has(p.fvg)?'Shift + gap':'Gap confirmed');
+ events.set(p.end,'Setup close');
+ $('steps').replaceChildren();
+ for(const [n,name] of [...events].sort((a,b)=>a[0]-b[0])){
+   const b=make('button',$('steps'),name);b.value=n;b.onclick=()=>jump(n);
+ }
+ jump(p.end);
+}
+if(!cases.length){$('nav').hidden=$('body').hidden=true;$('empty').hidden=false}
+else{
+ cases.forEach(({row:r},i)=>$('cases').add(new Option((i+1)+'  /  '+r.candidate_close_ny.slice(0,10)+'   ·   '+r.candidate_close_ny.slice(11,16)+' NY   ·   '+r.direction,i)));
+ $('prev').onclick=()=>select(current-1);$('next').onclick=()=>select(current+1);
+ $('cases').onchange=e=>select(e.target.selectedIndex);
+ $('slider').oninput=e=>jump(+e.target.value);$('back').onclick=()=>jump(at-1);$('forward').onclick=()=>jump(at+1);
+ $('ny').onclick=()=>{zone=0;update()};$('rw').onclick=()=>{zone=1;update()};
+ select(0);window.addEventListener('resize',draw);
+}
+</script>
+</body>
+</html>

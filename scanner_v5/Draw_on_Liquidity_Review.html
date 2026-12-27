@@ -1,0 +1,1668 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'"
+    />
+    <title>Draw on Liquidity · ICT 2022</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        font:
+          15px/1.5 system-ui,
+          "Segoe UI",
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+        color: #142f40;
+        --muted: #51677a;
+        --green: #066959;
+        --light: #e4f5ee;
+        --line: #d7e1e7;
+      }
+      body {
+        margin: 0;
+        background: #f2f5f6;
+      }
+      main {
+        max-width: 1330px;
+        padding: 24px 36px 30px;
+        margin: auto;
+      }
+      header,
+      .top,
+      .line,
+      .nav,
+      .clock,
+      .bar,
+      .jump,
+      .head,
+      .tag,
+      .legend,
+      .key {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      header,
+      .top,
+      .line,
+      .head,
+      .key {
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      header {
+        font-size: 13px;
+        border-bottom: 1px solid #ccd9dd;
+        padding-bottom: 15px;
+        color: var(--muted);
+      }
+      .tag,
+      .eyebrow,
+      th {
+        font-size: 11px;
+        font-weight: 730;
+        letter-spacing: 1.45px;
+        text-transform: uppercase;
+        color: var(--green);
+      }
+      .tag svg {
+        width: 25px;
+        height: 23px;
+      }
+      .top {
+        margin: 18px 0 17px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(28px, 3vw, 38px);
+        letter-spacing: -1.5px;
+        line-height: 1.13;
+      }
+      h2 {
+        font-size: 19px;
+        line-height: 1.25;
+        letter-spacing: -0.5px;
+      }
+      #sub,
+      .helper,
+      footer {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      #sub {
+        margin-top: 5px;
+      }
+      button,
+      select {
+        font: 600 13px system-ui;
+        color: #173449;
+        background: white;
+        border: 1px solid #c6d3da;
+        border-radius: 8px;
+        padding: 9px 12px;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+      button:enabled:hover {
+        border-color: #618f91;
+        background: #edf6f7;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #28a692;
+        outline-offset: 2px;
+      }
+      button[aria-pressed="true"] {
+        background: #133a49;
+        color: white;
+        border-color: #133a49;
+      }
+      .nav {
+        max-width: 100%;
+      }
+      select {
+        min-width: 0;
+        max-width: 100%;
+      }
+      .arrow {
+        font-size: 18px;
+        padding: 7px 12px;
+        line-height: 1.15;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 330px;
+        gap: 15px;
+      }
+      article,
+      aside,
+      .audit,
+      #empty {
+        border: 1px solid var(--line);
+        background: white;
+        min-width: 0;
+        border-radius: 15px;
+        padding: 20px;
+      }
+      .clock {
+        gap: 0;
+      }
+      .clock button {
+        font-size: 12px;
+        padding: 6px 10px;
+        border-radius: 0 7px 7px 0;
+      }
+      .clock button:first-child {
+        border-radius: 7px 0 0 7px;
+      }
+      #instrument {
+        font-size: 16px;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+      }
+      .legend {
+        font-size: 12px;
+        color: var(--muted);
+        gap: 8px 18px;
+        flex-wrap: wrap;
+        margin: 12px 0 4px;
+      }
+      .legend b {
+        display: inline-block;
+        width: 16px;
+        vertical-align: middle;
+        margin: 0 5px 2px 0;
+      }
+      .raid {
+        border-top: 2px dashed #be7b34;
+      }
+      .target {
+        border-top: 2px solid #00796a;
+      }
+      .zone {
+        height: 9px;
+        background: #e9e8fc;
+        border: 1px solid #9689da;
+      }
+      #plot {
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+      }
+      #chart {
+        display: block;
+        touch-action: pan-x pan-y;
+      }
+      #readout {
+        font:
+          13px/1.4 Consolas,
+          monospace;
+        white-space: pre-wrap;
+        color: var(--muted);
+        padding: 4px 0 11px;
+      }
+      .bar {
+        border-top: 1px solid var(--line);
+        padding-top: 12px;
+      }
+      .bar input {
+        accent-color: var(--green);
+        min-width: 30px;
+        flex: 1;
+      }
+      #time {
+        font-size: 13px;
+        font-weight: 650;
+      }
+      .jump {
+        flex-wrap: wrap;
+        margin-top: 12px;
+        gap: 6px;
+      }
+      .jump button {
+        font-size: 12px;
+        padding: 7px 10px;
+      }
+      #phase {
+        font-size: 14px;
+        margin-top: 12px;
+      }
+      .head {
+        margin-bottom: 14px;
+      }
+      #side {
+        background: var(--light);
+        color: var(--green);
+        padding: 4px 9px;
+        font-size: 12px;
+        font-weight: 700;
+        border-radius: 6px;
+      }
+      #side.down {
+        color: #963f37;
+        background: #faeae7;
+      }
+      #value {
+        font-size: 30px;
+        line-height: 1.15;
+        font-weight: 700;
+        letter-spacing: -1.2px;
+        margin: 6px 0;
+      }
+      #summary {
+        font-size: 14px;
+        color: #385266;
+      }
+      #options {
+        display: grid;
+        gap: 8px;
+        max-height: 270px;
+        overflow-y: auto;
+        margin: 16px 0;
+      }
+      #options button {
+        padding: 12px;
+        text-align: left;
+        border-radius: 10px;
+      }
+      #options button[aria-pressed="true"] {
+        background: var(--light);
+        border-color: #89c3b4;
+        color: #085e51;
+      }
+      .key {
+        font-size: 14px;
+      }
+      #options small {
+        display: block;
+        font-size: 12px;
+        font-weight: 500;
+        margin-top: 4px;
+      }
+      #context {
+        font-size: 13px;
+        line-height: 1.58;
+        padding: 13px;
+        background: #f3f6f8;
+        border-radius: 9px;
+      }
+      .audit {
+        margin-top: 15px;
+      }
+      .audit .line {
+        margin-bottom: 12px;
+      }
+      .table {
+        overflow: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        text-align: left;
+      }
+      td,
+      th {
+        padding: 10px 12px;
+        border-bottom: 1px solid #e1e9ed;
+        white-space: nowrap;
+      }
+      td:first-child {
+        font-weight: 650;
+      }
+      th {
+        color: #4f6b7c;
+        font-size: 10px;
+        background: #f5f8fa;
+      }
+      .good {
+        color: #016a58;
+        font-weight: 650;
+      }
+      .skip {
+        color: #95511d;
+      }
+      #coverage {
+        margin-top: 10px;
+      }
+      footer {
+        margin-top: 16px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 900px) {
+        main {
+          padding: 16px;
+        }
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        article,
+        aside,
+        .audit {
+          padding: 15px;
+        }
+      }
+      @media (max-width: 560px) {
+        main {
+          padding: 12px;
+        }
+        .nav {
+          width: 100%;
+          gap: 5px;
+        }
+        select {
+          flex: 1;
+        }
+        article,
+        aside,
+        .audit {
+          padding: 12px;
+        }
+        .bar {
+          gap: 5px;
+        }
+        .bar button {
+          padding: 6px 9px;
+        }
+        .top {
+          gap: 16px;
+        }
+        .legend {
+          gap: 6px 12px;
+        }
+        #readout {
+          font-size: 12px;
+        }
+        .table {
+          margin: 0 -4px;
+        }
+        td,
+        th {
+          padding: 9px 7px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="tag">
+          <svg
+            viewBox="0 0 26 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M1 18h24M1 12h17M1 6h10" />
+            <circle cx="21" cy="6" r="3" /></svg
+          >ICT 2022 &nbsp;/&nbsp; Setup review
+        </div>
+        <div id="info"></div>
+      </header>
+      <div class="top">
+        <div>
+          <h1>Draw on Liquidity</h1>
+          <p id="sub">
+            Which levels were still untouched when this setup closed?
+          </p>
+        </div>
+        <div id="nav" class="nav">
+          <button class="arrow" id="prev" aria-label="Previous setup">
+            &#8592;
+          </button>
+          <select id="cases" aria-label="Setup by New York date"></select>
+          <button class="arrow" id="next" aria-label="Next setup">
+            &#8594;
+          </button>
+        </div>
+      </div>
+      <div id="empty" hidden>
+        <h2>No matching setups</h2>
+        <p>
+          Check the data window and filters. Use --dol report to include setups
+          without eligible levels.
+        </p>
+      </div>
+      <div id="body">
+        <div class="grid">
+          <article>
+            <div class="line">
+              <div id="instrument"></div>
+              <div class="clock">
+                <button id="ny" aria-pressed="true">New York</button
+                ><button id="rw" aria-pressed="false">Kigali</button>
+              </div>
+            </div>
+            <div class="legend">
+              <span><b class="raid"></b>Swept level</span
+              ><span><b class="zone"></b><span id="area"></span></span
+              ><span><b class="target"></b>Selected target</span>
+            </div>
+            <div id="plot">
+              <svg
+                id="chart"
+                role="img"
+                aria-label="Closed candles, sweep and selected price objective"
+              ></svg>
+            </div>
+            <div id="readout"></div>
+            <div class="bar">
+              <button class="arrow" id="back" aria-label="Previous candle">
+                &#8249;</button
+              ><input
+                id="slider"
+                type="range"
+                aria-label="Replay through close"
+              /><button class="arrow" id="forward" aria-label="Next candle">
+                &#8250;</button
+              ><span id="time"></span>
+            </div>
+            <div class="jump" id="steps"></div>
+            <p id="phase" aria-live="polite"></p>
+          </article>
+          <aside>
+            <div class="head">
+              <span class="eyebrow">Potential targets</span
+              ><span id="side"></span>
+            </div>
+            <h2 id="heading"></h2>
+            <div id="value"></div>
+            <p id="summary"></p>
+            <div id="options"></div>
+            <p id="context"></p>
+          </aside>
+        </div>
+        <section class="audit" id="audit">
+          <div class="line">
+            <h2>Level checks</h2>
+            <p class="helper" id="range"></p>
+          </div>
+          <div class="table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Source</th>
+                  <th>Price or band</th>
+                  <th>Source opens</th>
+                  <th id="known"></th>
+                  <th>First contact</th>
+                  <th>Decision</th>
+                </tr>
+              </thead>
+              <tbody id="records"></tbody>
+            </table>
+          </div>
+          <p class="helper" id="coverage"></p>
+        </section>
+      </div>
+      <footer>
+        Chart ticks use candle opens. Replay steps use closes. Dates in the
+        selector follow New York. Distance is in price points from the setup
+        close. These levels are hypotheses and do not reveal actual orders or
+        predict a price move.
+      </footer>
+    </main>
+    <script id="data" type="application/json">
+      {
+        "cases": [
+          {
+            "row": {
+              "symbol": "DEMO",
+              "minutes": 1,
+              "bias": "both",
+              "factor": "1.5",
+              "aligned_only": false,
+              "ob_mode": "report",
+              "direction": "bullish",
+              "sweep_close_ny": "2026-07-14T09:31:00-04:00",
+              "swept_level": "20005",
+              "internal_swing": "20025",
+              "mss_close_ny": "2026-07-14T09:33:00-04:00",
+              "mss_price": "20030",
+              "fvg_close_ny": "2026-07-14T09:34:00-04:00",
+              "ready_ny": "2026-07-14T09:34:00-04:00",
+              "gap_low": "20010",
+              "gap_high": "20020",
+              "gap_midpoint": "20015",
+              "leg_low": "20000",
+              "leg_high": "20040",
+              "equilibrium": "20020",
+              "gap_zone": "discount",
+              "opposing_15m_at_sweep": "20060",
+              "retest_close_ny": "2026-07-14T09:35:00-04:00",
+              "retest_close_kigali": "2026-07-14T15:35:00+02:00",
+              "ob_status": "retested",
+              "ob_start_ny": "2026-07-14T09:26:00-04:00",
+              "ob_last_open_ny": "2026-07-14T09:30:00-04:00",
+              "ob_candles": 5,
+              "ob_open": "20024",
+              "ob_low": "20000",
+              "ob_high": "20024",
+              "ob_open_in_fvg": false,
+              "ob_confirmed_close_ny": "2026-07-14T09:34:00-04:00",
+              "ob_retest_close_ny": "2026-07-14T09:35:00-04:00",
+              "candidate_close_ny": "2026-07-14T09:35:00-04:00",
+              "candidate_close_kigali": "2026-07-14T15:35:00+02:00",
+              "eq_kind": "EQL",
+              "eq_status": "swept",
+              "eq_confirmed_ny": "2026-07-14T09:24:00-04:00",
+              "eq_low": "20005",
+              "eq_high": "20005.25",
+              "eq_tests": 2,
+              "equal_mode": "report",
+              "tolerance": "0.50",
+              "min_bars": 3,
+              "min_pullback": "1.00",
+              "pool_lookback": 60,
+              "dol_mode": "report",
+              "dol_coverage": "strict",
+              "dol_range_ny": "08:30-09:30",
+              "dol_close": "20024",
+              "dol_count": 3,
+              "dol_source": "EQH",
+              "dol_level": "20046",
+              "dol_distance": "22",
+              "dol_next_source": "Session H + 15m H",
+              "dol_next_level": "20060",
+              "dol_next_distance": "36",
+              "dol_audit": "[{\"source\":\"PDH\",\"price\":\"20082\",\"inner\":null,\"state\":\"eligible\",\"opens_ny\":[\"2026-07-13T10:41:00-04:00\"],\"opens_kigali\":[\"2026-07-13T16:41:00+02:00\"],\"known_ny\":\"2026-07-13T16:00:00-04:00\",\"known_kigali\":\"2026-07-13T22:00:00+02:00\",\"contact_ny\":null,\"contact_kigali\":null,\"partial\":false,\"rank\":3},{\"source\":\"Session H\",\"price\":\"20060\",\"inner\":null,\"state\":\"eligible\",\"opens_ny\":[\"2026-07-14T08:48:00-04:00\"],\"opens_kigali\":[\"2026-07-14T14:48:00+02:00\"],\"known_ny\":\"2026-07-14T09:30:00-04:00\",\"known_kigali\":\"2026-07-14T15:30:00+02:00\",\"contact_ny\":null,\"contact_kigali\":null,\"partial\":false,\"rank\":2},{\"source\":\"15m H\",\"price\":\"20060\",\"inner\":null,\"state\":\"eligible\",\"opens_ny\":[\"2026-07-14T08:45:00-04:00\"],\"opens_kigali\":[\"2026-07-14T14:45:00+02:00\"],\"known_ny\":\"2026-07-14T09:15:00-04:00\",\"known_kigali\":\"2026-07-14T15:15:00+02:00\",\"contact_ny\":null,\"contact_kigali\":null,\"partial\":false,\"rank\":2},{\"source\":\"EQH\",\"price\":\"20046\",\"inner\":\"20045.75\",\"state\":\"eligible\",\"opens_ny\":[\"2026-07-14T08:57:00-04:00\",\"2026-07-14T09:01:00-04:00\"],\"opens_kigali\":[\"2026-07-14T14:57:00+02:00\",\"2026-07-14T15:01:00+02:00\"],\"known_ny\":\"2026-07-14T09:03:00-04:00\",\"known_kigali\":\"2026-07-14T15:03:00+02:00\",\"contact_ny\":null,\"contact_kigali\":null,\"partial\":false,\"rank\":1}]"
+            },
+            "pos": {
+              "sweep": 12,
+              "first": 8,
+              "fvg": 15,
+              "end": 16,
+              "mss": 14,
+              "ready": 15,
+              "last": 12,
+              "obTouch": 16,
+              "gapTouch": 16
+            },
+            "bars": [
+              {
+                "t": ["09:18", "15:18"],
+                "end": ["09:19", "15:19"],
+                "p": ["20031", "20032", "20025", "20026"]
+              },
+              {
+                "t": ["09:19", "15:19"],
+                "end": ["09:20", "15:20"],
+                "p": ["20026", "20027", "20021", "20022"]
+              },
+              {
+                "t": ["09:20", "15:20"],
+                "end": ["09:21", "15:21"],
+                "p": ["20022", "20023", "20016", "20017"]
+              },
+              {
+                "t": ["09:21", "15:21"],
+                "end": ["09:22", "15:22"],
+                "p": ["20017", "20018", "20012", "20013"]
+              },
+              {
+                "t": ["09:22", "15:22"],
+                "end": ["09:23", "15:23"],
+                "p": ["20013", "20014", "20005.25", "20011"]
+              },
+              {
+                "t": ["09:23", "15:23"],
+                "end": ["09:24", "15:24"],
+                "p": ["20011", "20016", "20010", "20015"]
+              },
+              {
+                "t": ["09:24", "15:24"],
+                "end": ["09:25", "15:25"],
+                "p": ["20015", "20022", "20014", "20021"]
+              },
+              {
+                "t": ["09:25", "15:25"],
+                "end": ["09:26", "15:26"],
+                "p": ["20021", "20025", "20020", "20024"]
+              },
+              {
+                "t": ["09:26", "15:26"],
+                "end": ["09:27", "15:27"],
+                "p": ["20024", "20024", "20018", "20019"]
+              },
+              {
+                "t": ["09:27", "15:27"],
+                "end": ["09:28", "15:28"],
+                "p": ["20019", "20020", "20014", "20015"]
+              },
+              {
+                "t": ["09:28", "15:28"],
+                "end": ["09:29", "15:29"],
+                "p": ["20015", "20016", "20011", "20012"]
+              },
+              {
+                "t": ["09:29", "15:29"],
+                "end": ["09:30", "15:30"],
+                "p": ["20012", "20013", "20008", "20009"]
+              },
+              {
+                "t": ["09:30", "15:30"],
+                "end": ["09:31", "15:31"],
+                "p": ["20009", "20010", "20000", "20008"]
+              },
+              {
+                "t": ["09:31", "15:31"],
+                "end": ["09:32", "15:32"],
+                "p": ["20008", "20010", "20006", "20009"]
+              },
+              {
+                "t": ["09:32", "15:32"],
+                "end": ["09:33", "15:33"],
+                "p": ["20009", "20032", "20007", "20030"]
+              },
+              {
+                "t": ["09:33", "15:33"],
+                "end": ["09:34", "15:34"],
+                "p": ["20030", "20040", "20020", "20026"]
+              },
+              {
+                "t": ["09:34", "15:34"],
+                "end": ["09:35", "15:35"],
+                "p": ["20026", "20029", "20015", "20024"]
+              }
+            ]
+          },
+          {
+            "row": {
+              "symbol": "DEMO",
+              "minutes": 1,
+              "bias": "both",
+              "factor": "1.5",
+              "aligned_only": false,
+              "ob_mode": "report",
+              "direction": "bearish",
+              "sweep_close_ny": "2026-07-16T09:31:00-04:00",
+              "swept_level": "20050",
+              "internal_swing": "20030",
+              "mss_close_ny": "2026-07-16T09:33:00-04:00",
+              "mss_price": "20022",
+              "fvg_close_ny": "2026-07-16T09:34:00-04:00",
+              "ready_ny": "2026-07-16T09:34:00-04:00",
+              "gap_low": "20028",
+              "gap_high": "20040",
+              "gap_midpoint": "20034",
+              "leg_low": "20015",
+              "leg_high": "20055",
+              "equilibrium": "20035",
+              "gap_zone": "discount",
+              "opposing_15m_at_sweep": "19995",
+              "retest_close_ny": "2026-07-16T09:35:00-04:00",
+              "retest_close_kigali": "2026-07-16T15:35:00+02:00",
+              "ob_status": "retested",
+              "ob_start_ny": "2026-07-16T09:26:00-04:00",
+              "ob_last_open_ny": "2026-07-16T09:30:00-04:00",
+              "ob_candles": 5,
+              "ob_open": "20031",
+              "ob_low": "20031",
+              "ob_high": "20055",
+              "ob_open_in_fvg": true,
+              "ob_confirmed_close_ny": "2026-07-16T09:34:00-04:00",
+              "ob_retest_close_ny": "2026-07-16T09:35:00-04:00",
+              "candidate_close_ny": "2026-07-16T09:35:00-04:00",
+              "candidate_close_kigali": "2026-07-16T15:35:00+02:00",
+              "eq_kind": "EQH",
+              "eq_status": "swept",
+              "eq_confirmed_ny": "2026-07-16T09:24:00-04:00",
+              "eq_low": "20049.50",
+              "eq_high": "20050",
+              "eq_tests": 2,
+              "equal_mode": "report",
+              "tolerance": "0.50",
+              "min_bars": 3,
+              "min_pullback": "1.00",
+              "pool_lookback": 60,
+              "dol_mode": "report",
+              "dol_coverage": "strict",
+              "dol_range_ny": "08:30-09:30",
+              "dol_close": "20026",
+              "dol_count": 2,
+              "dol_source": "Session L + 15m L",
+              "dol_level": "19995",
+              "dol_distance": "31",
+              "dol_next_source": "PDL",
+              "dol_next_level": "19978",
+              "dol_next_distance": "48",
+              "dol_audit": "[{\"source\":\"PDL\",\"price\":\"19978\",\"inner\":null,\"state\":\"eligible\",\"opens_ny\":[\"2026-07-15T13:27:00-04:00\"],\"opens_kigali\":[\"2026-07-15T19:27:00+02:00\"],\"known_ny\":\"2026-07-15T16:00:00-04:00\",\"known_kigali\":\"2026-07-15T22:00:00+02:00\",\"contact_ny\":null,\"contact_kigali\":null,\"partial\":false,\"rank\":2},{\"source\":\"Session L\",\"price\":\"19995\",\"inner\":null,\"state\":\"eligible\",\"opens_ny\":[\"2026-07-16T08:48:00-04:00\"],\"opens_kigali\":[\"2026-07-16T14:48:00+02:00\"],\"known_ny\":\"2026-07-16T09:30:00-04:00\",\"known_kigali\":\"2026-07-16T15:30:00+02:00\",\"contact_ny\":null,\"contact_kigali\":null,\"partial\":false,\"rank\":1},{\"source\":\"15m L\",\"price\":\"19995\",\"inner\":null,\"state\":\"eligible\",\"opens_ny\":[\"2026-07-16T08:45:00-04:00\"],\"opens_kigali\":[\"2026-07-16T14:45:00+02:00\"],\"known_ny\":\"2026-07-16T09:15:00-04:00\",\"known_kigali\":\"2026-07-16T15:15:00+02:00\",\"contact_ny\":null,\"contact_kigali\":null,\"partial\":false,\"rank\":1},{\"source\":\"EQL\",\"price\":\"20015\",\"inner\":\"20015.25\",\"state\":\"touched\",\"opens_ny\":[\"2026-07-16T08:57:00-04:00\",\"2026-07-16T09:01:00-04:00\"],\"opens_kigali\":[\"2026-07-16T14:57:00+02:00\",\"2026-07-16T15:01:00+02:00\"],\"known_ny\":\"2026-07-16T09:03:00-04:00\",\"known_kigali\":\"2026-07-16T15:03:00+02:00\",\"contact_ny\":\"2026-07-16T09:34:00-04:00\",\"contact_kigali\":\"2026-07-16T15:34:00+02:00\",\"partial\":false,\"rank\":null}]"
+            },
+            "pos": {
+              "sweep": 12,
+              "first": 8,
+              "fvg": 15,
+              "end": 16,
+              "mss": 14,
+              "ready": 15,
+              "last": 12,
+              "obTouch": 16,
+              "gapTouch": 16
+            },
+            "bars": [
+              {
+                "t": ["09:18", "15:18"],
+                "end": ["09:19", "15:19"],
+                "p": ["20024", "20030", "20023", "20029"]
+              },
+              {
+                "t": ["09:19", "15:19"],
+                "end": ["09:20", "15:20"],
+                "p": ["20029", "20034", "20028", "20033"]
+              },
+              {
+                "t": ["09:20", "15:20"],
+                "end": ["09:21", "15:21"],
+                "p": ["20033", "20039", "20032", "20038"]
+              },
+              {
+                "t": ["09:21", "15:21"],
+                "end": ["09:22", "15:22"],
+                "p": ["20038", "20043", "20037", "20042"]
+              },
+              {
+                "t": ["09:22", "15:22"],
+                "end": ["09:23", "15:23"],
+                "p": ["20042", "20049.50", "20041", "20044"]
+              },
+              {
+                "t": ["09:23", "15:23"],
+                "end": ["09:24", "15:24"],
+                "p": ["20044", "20045", "20039", "20040"]
+              },
+              {
+                "t": ["09:24", "15:24"],
+                "end": ["09:25", "15:25"],
+                "p": ["20040", "20041", "20033", "20034"]
+              },
+              {
+                "t": ["09:25", "15:25"],
+                "end": ["09:26", "15:26"],
+                "p": ["20034", "20035", "20030", "20031"]
+              },
+              {
+                "t": ["09:26", "15:26"],
+                "end": ["09:27", "15:27"],
+                "p": ["20031", "20037", "20031", "20036"]
+              },
+              {
+                "t": ["09:27", "15:27"],
+                "end": ["09:28", "15:28"],
+                "p": ["20036", "20041", "20035", "20040"]
+              },
+              {
+                "t": ["09:28", "15:28"],
+                "end": ["09:29", "15:29"],
+                "p": ["20040", "20044", "20039", "20043"]
+              },
+              {
+                "t": ["09:29", "15:29"],
+                "end": ["09:30", "15:30"],
+                "p": ["20043", "20047", "20042", "20046"]
+              },
+              {
+                "t": ["09:30", "15:30"],
+                "end": ["09:31", "15:31"],
+                "p": ["20046", "20055", "20040", "20047"]
+              },
+              {
+                "t": ["09:31", "15:31"],
+                "end": ["09:32", "15:32"],
+                "p": ["20047", "20049", "20040", "20047"]
+              },
+              {
+                "t": ["09:32", "15:32"],
+                "end": ["09:33", "15:33"],
+                "p": ["20047", "20048", "20019", "20022"]
+              },
+              {
+                "t": ["09:33", "15:33"],
+                "end": ["09:34", "15:34"],
+                "p": ["20022", "20028", "20015", "20026"]
+              },
+              {
+                "t": ["09:34", "15:34"],
+                "end": ["09:35", "15:35"],
+                "p": ["20026", "20034", "20022", "20026"]
+              }
+            ]
+          },
+          {
+            "row": {
+              "symbol": "DEMO",
+              "minutes": 1,
+              "bias": "both",
+              "factor": "1.5",
+              "aligned_only": false,
+              "ob_mode": "report",
+              "direction": "bullish",
+              "sweep_close_ny": "2026-12-15T09:31:00-05:00",
+              "swept_level": "20005",
+              "internal_swing": "20025",
+              "mss_close_ny": "2026-12-15T09:33:00-05:00",
+              "mss_price": "20030",
+              "fvg_close_ny": "2026-12-15T09:34:00-05:00",
+              "ready_ny": "2026-12-15T09:34:00-05:00",
+              "gap_low": "20010",
+              "gap_high": "20020",
+              "gap_midpoint": "20015",
+              "leg_low": "20000",
+              "leg_high": "20060",
+              "equilibrium": "20030",
+              "gap_zone": "discount",
+              "opposing_15m_at_sweep": "20060",
+              "retest_close_ny": "2026-12-15T09:35:00-05:00",
+              "retest_close_kigali": "2026-12-15T16:35:00+02:00",
+              "ob_status": "retested",
+              "ob_start_ny": "2026-12-15T09:26:00-05:00",
+              "ob_last_open_ny": "2026-12-15T09:30:00-05:00",
+              "ob_candles": 5,
+              "ob_open": "20024",
+              "ob_low": "20000",
+              "ob_high": "20024",
+              "ob_open_in_fvg": false,
+              "ob_confirmed_close_ny": "2026-12-15T09:34:00-05:00",
+              "ob_retest_close_ny": "2026-12-15T09:35:00-05:00",
+              "candidate_close_ny": "2026-12-15T09:35:00-05:00",
+              "candidate_close_kigali": "2026-12-15T16:35:00+02:00",
+              "eq_kind": "EQL",
+              "eq_status": "swept",
+              "eq_confirmed_ny": "2026-12-15T09:24:00-05:00",
+              "eq_low": "20005",
+              "eq_high": "20005.25",
+              "eq_tests": 2,
+              "equal_mode": "report",
+              "tolerance": "0.50",
+              "min_bars": 3,
+              "min_pullback": "1.00",
+              "pool_lookback": 60,
+              "dol_mode": "report",
+              "dol_coverage": "strict",
+              "dol_range_ny": "08:30-09:30",
+              "dol_close": "20024",
+              "dol_count": 1,
+              "dol_source": "PDH",
+              "dol_level": "20082",
+              "dol_distance": "58",
+              "dol_next_source": null,
+              "dol_next_level": null,
+              "dol_next_distance": null,
+              "dol_audit": "[{\"source\":\"PDH\",\"price\":\"20082\",\"inner\":null,\"state\":\"eligible\",\"opens_ny\":[\"2026-12-14T10:41:00-05:00\"],\"opens_kigali\":[\"2026-12-14T17:41:00+02:00\"],\"known_ny\":\"2026-12-14T16:00:00-05:00\",\"known_kigali\":\"2026-12-14T23:00:00+02:00\",\"contact_ny\":null,\"contact_kigali\":null,\"partial\":false,\"rank\":1},{\"source\":\"Session H\",\"price\":\"20060\",\"inner\":null,\"state\":\"touched\",\"opens_ny\":[\"2026-12-15T08:48:00-05:00\"],\"opens_kigali\":[\"2026-12-15T15:48:00+02:00\"],\"known_ny\":\"2026-12-15T09:30:00-05:00\",\"known_kigali\":\"2026-12-15T16:30:00+02:00\",\"contact_ny\":\"2026-12-15T09:34:00-05:00\",\"contact_kigali\":\"2026-12-15T16:34:00+02:00\",\"partial\":false,\"rank\":null},{\"source\":\"15m H\",\"price\":\"20060\",\"inner\":null,\"state\":\"touched\",\"opens_ny\":[\"2026-12-15T08:45:00-05:00\"],\"opens_kigali\":[\"2026-12-15T15:45:00+02:00\"],\"known_ny\":\"2026-12-15T09:15:00-05:00\",\"known_kigali\":\"2026-12-15T16:15:00+02:00\",\"contact_ny\":\"2026-12-15T09:34:00-05:00\",\"contact_kigali\":\"2026-12-15T16:34:00+02:00\",\"partial\":false,\"rank\":null},{\"source\":\"EQH\",\"price\":null,\"inner\":null,\"state\":\"absent\",\"opens_ny\":[],\"opens_kigali\":[],\"known_ny\":null,\"known_kigali\":null,\"contact_ny\":null,\"contact_kigali\":null,\"partial\":false,\"rank\":null}]"
+            },
+            "pos": {
+              "sweep": 12,
+              "first": 8,
+              "fvg": 15,
+              "end": 16,
+              "mss": 14,
+              "ready": 15,
+              "last": 12,
+              "obTouch": 16,
+              "gapTouch": 16
+            },
+            "bars": [
+              {
+                "t": ["09:18", "16:18"],
+                "end": ["09:19", "16:19"],
+                "p": ["20031", "20032", "20025", "20026"]
+              },
+              {
+                "t": ["09:19", "16:19"],
+                "end": ["09:20", "16:20"],
+                "p": ["20026", "20027", "20021", "20022"]
+              },
+              {
+                "t": ["09:20", "16:20"],
+                "end": ["09:21", "16:21"],
+                "p": ["20022", "20023", "20016", "20017"]
+              },
+              {
+                "t": ["09:21", "16:21"],
+                "end": ["09:22", "16:22"],
+                "p": ["20017", "20018", "20012", "20013"]
+              },
+              {
+                "t": ["09:22", "16:22"],
+                "end": ["09:23", "16:23"],
+                "p": ["20013", "20014", "20005.25", "20011"]
+              },
+              {
+                "t": ["09:23", "16:23"],
+                "end": ["09:24", "16:24"],
+                "p": ["20011", "20016", "20010", "20015"]
+              },
+              {
+                "t": ["09:24", "16:24"],
+                "end": ["09:25", "16:25"],
+                "p": ["20015", "20022", "20014", "20021"]
+              },
+              {
+                "t": ["09:25", "16:25"],
+                "end": ["09:26", "16:26"],
+                "p": ["20021", "20025", "20020", "20024"]
+              },
+              {
+                "t": ["09:26", "16:26"],
+                "end": ["09:27", "16:27"],
+                "p": ["20024", "20024", "20018", "20019"]
+              },
+              {
+                "t": ["09:27", "16:27"],
+                "end": ["09:28", "16:28"],
+                "p": ["20019", "20020", "20014", "20015"]
+              },
+              {
+                "t": ["09:28", "16:28"],
+                "end": ["09:29", "16:29"],
+                "p": ["20015", "20016", "20011", "20012"]
+              },
+              {
+                "t": ["09:29", "16:29"],
+                "end": ["09:30", "16:30"],
+                "p": ["20012", "20013", "20008", "20009"]
+              },
+              {
+                "t": ["09:30", "16:30"],
+                "end": ["09:31", "16:31"],
+                "p": ["20009", "20010", "20000", "20008"]
+              },
+              {
+                "t": ["09:31", "16:31"],
+                "end": ["09:32", "16:32"],
+                "p": ["20008", "20010", "20006", "20009"]
+              },
+              {
+                "t": ["09:32", "16:32"],
+                "end": ["09:33", "16:33"],
+                "p": ["20009", "20032", "20007", "20030"]
+              },
+              {
+                "t": ["09:33", "16:33"],
+                "end": ["09:34", "16:34"],
+                "p": ["20030", "20060", "20020", "20026"]
+              },
+              {
+                "t": ["09:34", "16:34"],
+                "end": ["09:35", "16:35"],
+                "p": ["20026", "20029", "20015", "20024"]
+              }
+            ]
+          },
+          {
+            "row": {
+              "symbol": "DEMO",
+              "minutes": 1,
+              "bias": "both",
+              "factor": "1.5",
+              "aligned_only": false,
+              "ob_mode": "report",
+              "direction": "bearish",
+              "sweep_close_ny": "2026-12-17T09:31:00-05:00",
+              "swept_level": "20050",
+              "internal_swing": "20030",
+              "mss_close_ny": "2026-12-17T09:33:00-05:00",
+              "mss_price": "20022",
+              "fvg_close_ny": "2026-12-17T09:34:00-05:00",
+              "ready_ny": "2026-12-17T09:34:00-05:00",
+              "gap_low": "20028",
+              "gap_high": "20040",
+              "gap_midpoint": "20034",
+              "leg_low": "19993",
+              "leg_high": "20055",
+              "equilibrium": "20024",
+              "gap_zone": "premium",
+              "opposing_15m_at_sweep": "19995",
+              "retest_close_ny": "2026-12-17T09:35:00-05:00",
+              "retest_close_kigali": "2026-12-17T16:35:00+02:00",
+              "ob_status": "retested",
+              "ob_start_ny": "2026-12-17T09:26:00-05:00",
+              "ob_last_open_ny": "2026-12-17T09:30:00-05:00",
+              "ob_candles": 5,
+              "ob_open": "20031",
+              "ob_low": "20031",
+              "ob_high": "20055",
+              "ob_open_in_fvg": true,
+              "ob_confirmed_close_ny": "2026-12-17T09:34:00-05:00",
+              "ob_retest_close_ny": "2026-12-17T09:35:00-05:00",
+              "candidate_close_ny": "2026-12-17T09:35:00-05:00",
+              "candidate_close_kigali": "2026-12-17T16:35:00+02:00",
+              "eq_kind": "EQH",
+              "eq_status": "swept",
+              "eq_confirmed_ny": "2026-12-17T09:24:00-05:00",
+              "eq_low": "20049.50",
+              "eq_high": "20050",
+              "eq_tests": 2,
+              "equal_mode": "report",
+              "tolerance": "0.50",
+              "min_bars": 3,
+              "min_pullback": "1.00",
+              "pool_lookback": 60,
+              "dol_mode": "report",
+              "dol_coverage": "strict",
+              "dol_range_ny": "08:30-09:30",
+              "dol_close": "20026",
+              "dol_count": 0,
+              "dol_source": null,
+              "dol_level": null,
+              "dol_distance": null,
+              "dol_next_source": null,
+              "dol_next_level": null,
+              "dol_next_distance": null,
+              "dol_audit": "[{\"source\":\"PDL\",\"price\":null,\"inner\":null,\"state\":\"incomplete_range\",\"opens_ny\":[],\"opens_kigali\":[],\"known_ny\":null,\"known_kigali\":null,\"contact_ny\":null,\"contact_kigali\":null,\"partial\":false,\"rank\":null},{\"source\":\"Session L\",\"price\":\"19995\",\"inner\":null,\"state\":\"touched\",\"opens_ny\":[\"2026-12-17T08:48:00-05:00\"],\"opens_kigali\":[\"2026-12-17T15:48:00+02:00\"],\"known_ny\":\"2026-12-17T09:30:00-05:00\",\"known_kigali\":\"2026-12-17T16:30:00+02:00\",\"contact_ny\":\"2026-12-17T09:34:00-05:00\",\"contact_kigali\":\"2026-12-17T16:34:00+02:00\",\"partial\":false,\"rank\":null},{\"source\":\"15m L\",\"price\":\"19995\",\"inner\":null,\"state\":\"touched\",\"opens_ny\":[\"2026-12-17T08:45:00-05:00\"],\"opens_kigali\":[\"2026-12-17T15:45:00+02:00\"],\"known_ny\":\"2026-12-17T09:15:00-05:00\",\"known_kigali\":\"2026-12-17T16:15:00+02:00\",\"contact_ny\":\"2026-12-17T09:34:00-05:00\",\"contact_kigali\":\"2026-12-17T16:34:00+02:00\",\"partial\":false,\"rank\":null},{\"source\":\"EQL\",\"price\":null,\"inner\":null,\"state\":\"absent\",\"opens_ny\":[],\"opens_kigali\":[],\"known_ny\":null,\"known_kigali\":null,\"contact_ny\":null,\"contact_kigali\":null,\"partial\":false,\"rank\":null}]"
+            },
+            "pos": {
+              "sweep": 12,
+              "first": 8,
+              "fvg": 15,
+              "end": 16,
+              "mss": 14,
+              "ready": 15,
+              "last": 12,
+              "obTouch": 16,
+              "gapTouch": 16
+            },
+            "bars": [
+              {
+                "t": ["09:18", "16:18"],
+                "end": ["09:19", "16:19"],
+                "p": ["20024", "20030", "20023", "20029"]
+              },
+              {
+                "t": ["09:19", "16:19"],
+                "end": ["09:20", "16:20"],
+                "p": ["20029", "20034", "20028", "20033"]
+              },
+              {
+                "t": ["09:20", "16:20"],
+                "end": ["09:21", "16:21"],
+                "p": ["20033", "20039", "20032", "20038"]
+              },
+              {
+                "t": ["09:21", "16:21"],
+                "end": ["09:22", "16:22"],
+                "p": ["20038", "20043", "20037", "20042"]
+              },
+              {
+                "t": ["09:22", "16:22"],
+                "end": ["09:23", "16:23"],
+                "p": ["20042", "20049.50", "20041", "20044"]
+              },
+              {
+                "t": ["09:23", "16:23"],
+                "end": ["09:24", "16:24"],
+                "p": ["20044", "20045", "20039", "20040"]
+              },
+              {
+                "t": ["09:24", "16:24"],
+                "end": ["09:25", "16:25"],
+                "p": ["20040", "20041", "20033", "20034"]
+              },
+              {
+                "t": ["09:25", "16:25"],
+                "end": ["09:26", "16:26"],
+                "p": ["20034", "20035", "20030", "20031"]
+              },
+              {
+                "t": ["09:26", "16:26"],
+                "end": ["09:27", "16:27"],
+                "p": ["20031", "20037", "20031", "20036"]
+              },
+              {
+                "t": ["09:27", "16:27"],
+                "end": ["09:28", "16:28"],
+                "p": ["20036", "20041", "20035", "20040"]
+              },
+              {
+                "t": ["09:28", "16:28"],
+                "end": ["09:29", "16:29"],
+                "p": ["20040", "20044", "20039", "20043"]
+              },
+              {
+                "t": ["09:29", "16:29"],
+                "end": ["09:30", "16:30"],
+                "p": ["20043", "20047", "20042", "20046"]
+              },
+              {
+                "t": ["09:30", "16:30"],
+                "end": ["09:31", "16:31"],
+                "p": ["20046", "20055", "20040", "20047"]
+              },
+              {
+                "t": ["09:31", "16:31"],
+                "end": ["09:32", "16:32"],
+                "p": ["20047", "20049", "20040", "20047"]
+              },
+              {
+                "t": ["09:32", "16:32"],
+                "end": ["09:33", "16:33"],
+                "p": ["20047", "20048", "20019", "20022"]
+              },
+              {
+                "t": ["09:33", "16:33"],
+                "end": ["09:34", "16:34"],
+                "p": ["20022", "20028", "19993", "20026"]
+              },
+              {
+                "t": ["09:34", "16:34"],
+                "end": ["09:35", "16:35"],
+                "p": ["20026", "20034", "20022", "20026"]
+              }
+            ]
+          }
+        ],
+        "symbol": "DEMO",
+        "minutes": 1,
+        "mode": "dol",
+        "demo": true
+      }
+    </script>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id),
+        text = (id, v) => ($(id).textContent = v);
+      const data = JSON.parse($("data").textContent),
+        cases = data.cases,
+        chart = $("chart");
+      const fmt = (n) =>
+        Number(n).toLocaleString("en-US", { maximumFractionDigits: 10 });
+      const names = {
+        PDH: "Previous day high",
+        PDL: "Previous day low",
+        "Session H": "Session high",
+        "Session L": "Session low",
+        "15m H": "15-minute high",
+        "15m L": "15-minute low",
+        EQH: "Equal highs",
+        EQL: "Equal lows",
+      };
+      const reason = {
+        absent: "No confirmed level",
+        not_closed: "Range still open",
+        incomplete_range: "Missing range data",
+        history_gap: "Gap in later data",
+        unconfirmed: "Swing unverified",
+        touched: "Already touched",
+        passed: "Gapped past",
+        wrong_side: "Behind the close",
+      };
+      const make = (tag, parent, value, cls) => {
+        const el = document.createElement(tag);
+        if (value != null) el.textContent = value;
+        if (cls) el.className = cls;
+        parent.appendChild(el);
+        return el;
+      };
+      const pressed = (el, v) => el.setAttribute("aria-pressed", String(v));
+      let current = 0,
+        at = 0,
+        zone = 0,
+        chosen = 1,
+        items = [],
+        levels = [];
+      text(
+        "info",
+        (data.demo ? "Fictional examples" : "Historical review") +
+          "   /   " +
+          cases.length +
+          (cases.length === 1 ? " setup" : " setups") +
+          "   /   " +
+          cases.filter((c) => c.row.dol_count).length +
+          " with targets",
+      );
+      text("instrument", data.symbol + "   /   " + data.minutes + " min");
+      function svg(tag, attrs, v) {
+        const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+        for (const [key, value] of Object.entries(attrs))
+          e.setAttribute(key, value);
+        if (v != null) e.textContent = v;
+        chart.appendChild(e);
+        return e;
+      }
+      function draw() {
+        if (!cases.length) return;
+        const { row: r, pos: p, bars } = cases[current],
+          visible = bars.slice(0, at + 1);
+        const selected = at === p.end ? levels[chosen - 1] : null;
+        const prices = visible
+          .flatMap((b) => b.p.map(Number))
+          .concat(Number(r.swept_level));
+        if (selected) prices.push(+selected.price);
+        const top = Math.max(...prices),
+          bottom = Math.min(...prices),
+          span = top - bottom || 1;
+        const width = Math.max(
+            305,
+            $("plot").clientWidth,
+            visible.length * 14 + 97,
+          ),
+          height = Math.max(
+            302,
+            Math.min(417, Math.round(window.innerHeight * 0.425)),
+          );
+        const right = width - 83,
+          dx = (right - 9) / visible.length,
+          bw = Math.min(22, dx * 0.57);
+        const x = (i) => 9 + (i + 0.5) * dx,
+          y = (n) => 35 + ((top - Number(n)) / span) * (height - 85);
+        chart.replaceChildren();
+        chart.setAttribute("width", width);
+        chart.setAttribute("height", height);
+        chart.setAttribute("viewBox", [0, 0, width, height].join(" "));
+        const line = (x1, y1, x2, y2, stroke, sw = 1, dash = "") =>
+          svg("line", {
+            x1,
+            y1,
+            x2,
+            y2,
+            stroke,
+            "stroke-width": sw,
+            "stroke-dasharray": dash,
+          });
+        const label = (x, y, s, fill = "#4c6574", anchor = "start") =>
+          svg(
+            "text",
+            { x, y, fill, "font-size": 11, "text-anchor": anchor },
+            s,
+          );
+        const raw = span / 5,
+          mag = 10 ** Math.floor(Math.log10(raw)),
+          tick = mag * ([1, 2, 2.5, 5, 10].find((i) => i >= raw / mag) || 10);
+        for (let i = 0; i < 8; i++) {
+          const v = (Math.ceil(bottom / tick) + i) * tick;
+          if (v > top) break;
+          line(7, y(v), right, y(v), "#e1e9ee");
+          if (
+            (!selected || Math.abs(y(v) - y(selected.price)) > 17) &&
+            Math.abs(y(v) - y(r.swept_level)) > 15
+          )
+            label(right + 9, y(v) + 4, fmt(v));
+        }
+        const breaker = "breaker_low" in r,
+          from = breaker ? p.ready : p.fvg;
+        if (from != null && at >= from) {
+          const h = breaker ? r.breaker_high : r.gap_high,
+            l = breaker ? r.breaker_low : r.gap_low;
+          svg("rect", {
+            x: x(from) - dx * 0.48,
+            y: y(h),
+            width: right - x(from) + dx * 0.48,
+            height: Math.max(1.5, y(l) - y(h)),
+            fill: "#e9e8fc",
+            stroke: "#9689da",
+            rx: 2,
+          });
+        }
+        const raid = y(r.swept_level);
+        line(7, raid, right, raid, "#b7732b", 1.5, "5 4");
+        label(right + 9, raid + 4, fmt(r.swept_level), "#924e14");
+        const spacing = Math.max(1, Math.ceil(54 / dx));
+        visible.forEach((bar, i) => {
+          const [o, h, l, c] = bar.p.map(Number),
+            color = c >= o ? "#138276" : "#c55347";
+          line(x(i), y(h), x(i), y(l), color, 1.7);
+          svg("rect", {
+            x: x(i) - bw / 2,
+            y: Math.min(y(o), y(c)),
+            width: bw,
+            height: Math.max(1.5, Math.abs(y(o) - y(c))),
+            fill: color,
+            rx: 1.2,
+          });
+          if ((at - i) % spacing === 0 && x(i) > 20)
+            label(x(i), height - 14, bar.t[zone], "#586f7d", "middle");
+        });
+        const bullish = r.direction === "bullish",
+          ty = y(bars[p.sweep].p[bullish ? 2 : 1]);
+        svg("circle", {
+          cx: x(p.sweep),
+          cy: ty,
+          r: 4,
+          fill: "white",
+          stroke: "#b26619",
+          "stroke-width": 2.2,
+        });
+        if (selected) {
+          const yy = y(selected.price);
+          line(7, yy, right, yy, "#007867", 2);
+          svg("rect", {
+            x: right,
+            y: yy - 11,
+            width: 82,
+            height: 22,
+            rx: 5,
+            fill: "#066959",
+          });
+          label(right + 41, yy + 4, fmt(selected.price), "white", "middle");
+          const last = y(r.dol_close);
+          svg("circle", {
+            cx: x(at),
+            cy: last,
+            r: 4.2,
+            fill: "white",
+            stroke: "#143947",
+            "stroke-width": 2,
+          });
+        }
+        const cursor = svg("line", {
+          y1: 12,
+          y2: height - 34,
+          stroke: "#6b93a5",
+          "stroke-dasharray": "3 4",
+          visibility: "hidden",
+        });
+        function read(i) {
+          const b = bars[i],
+            a = b.p.map(fmt);
+          text(
+            "readout",
+            b.t[zone] +
+              "   O " +
+              a[0] +
+              "   H " +
+              a[1] +
+              "   L " +
+              a[2] +
+              "   C " +
+              a[3],
+          );
+        }
+        chart.onpointermove = (e) => {
+          const i = Math.max(
+            0,
+            Math.min(
+              at,
+              Math.floor(
+                (e.clientX - chart.getBoundingClientRect().left - 9) / dx,
+              ),
+            ),
+          );
+          cursor.setAttribute("visibility", "visible");
+          cursor.setAttribute("x1", x(i));
+          cursor.setAttribute("x2", x(i));
+          read(i);
+        };
+        chart.onpointerleave = () => {
+          cursor.setAttribute("visibility", "hidden");
+          read(at);
+        };
+        read(at);
+        $("plot").scrollLeft = width;
+      }
+      function audit(r) {
+        const local = zone ? "Kigali" : "NY";
+        const stamp = (item, field) => {
+          const v = item[field + (zone ? "_kigali" : "_ny")];
+          return v ? v.slice(5, 10) + "  " + v.slice(11, 16) : "—";
+        };
+        text("known", "Known · " + local);
+        text(
+          "range",
+          "Reference range   " +
+            r.dol_range_ny +
+            " NY   /   Prior weekday   09:30–16:00 NY",
+        );
+        $("records").replaceChildren();
+        for (const a of items) {
+          const row = make("tr", $("records"));
+          make("td", row, names[a.source] || a.source);
+          let price = a.price === null ? "—" : fmt(a.price);
+          if (a.inner != null && +a.inner !== +a.price)
+            price = [a.price, a.inner]
+              .map(Number)
+              .sort((a, b) => a - b)
+              .map(fmt)
+              .join(" – ");
+          const opens = zone ? a.opens_kigali : a.opens_ny;
+          make("td", row, price);
+          make(
+            "td",
+            row,
+            opens
+              .map((v) => v.slice(5, 10) + "  " + v.slice(11, 16))
+              .join("  /  ") || "—",
+          );
+          make("td", row, stamp(a, "known"));
+          make("td", row, stamp(a, "contact"));
+          const state = a.rank
+            ? "Target " + a.rank + (a.partial ? " · partial data" : "")
+            : reason[a.state];
+          make("td", row, state, a.rank && !a.partial ? "good" : "skip");
+        }
+        text(
+          "coverage",
+          (r.dol_coverage === "strict"
+            ? "Strict coverage. Gaps after a reference window rule out that level."
+            : "Observed coverage. Prior-day levels may be based on incomplete later history. Missing bars could conceal a touch.") +
+            " An exact touch counts, including the near edge of an equal-high or equal-low band.",
+        );
+      }
+      function showLevel() {
+        const r = cases[current].row,
+          l = levels[chosen - 1],
+          up = r.direction === "bullish";
+        text(
+          "heading",
+          "Target " +
+            chosen +
+            " of " +
+            levels.length +
+            " · " +
+            l.sources.join(" + "),
+        );
+        text("value", fmt(l.price));
+        text(
+          "summary",
+          fmt(l.distance) +
+            " points " +
+            (up ? "above" : "below") +
+            " the close of " +
+            fmt(r.dol_close) +
+            ".",
+        );
+        let context =
+          l.sources.map((s) => names[s]).join(" and ") +
+          (l.sources.length > 1
+            ? " share this price. They count as one target."
+            : " remained untouched through the setup close.");
+        if (l.sources.includes("EQH") || l.sources.includes("EQL"))
+          context += " The chart marks the outer edge of the pair.";
+        if (l.partial)
+          context +=
+            " Some later bars are missing. An unseen touch is possible.";
+        text("context", context);
+        for (const b of $("options").children) pressed(b, +b.value === chosen);
+        draw();
+      }
+      function update() {
+        const { row: r, pos: p, bars } = cases[current],
+          end = at === p.end,
+          up = r.direction === "bullish",
+          breaker = "breaker_low" in r;
+        $("slider").value = at;
+        $("back").disabled = at === p.sweep;
+        $("forward").disabled = end;
+        text("time", bars[at].end[zone] + " close");
+        pressed($("ny"), !zone);
+        pressed($("rw"), !!zone);
+        text("area", breaker ? "Breaker zone" : "Fair value gap");
+        text("side", up ? "Bullish" : "Bearish");
+        $("side").className = up ? "" : "down";
+        $("audit").hidden = !end;
+        $("options").replaceChildren();
+        $("records").replaceChildren();
+        for (const b of $("steps").children) pressed(b, +b.value === at);
+        const sweep =
+          "Price moved " +
+          (up ? "below" : "above") +
+          " the 15-minute " +
+          (up ? "low" : "high") +
+          " at " +
+          fmt(r.swept_level) +
+          ".";
+        let phase = sweep;
+        if (at >= p.ready)
+          phase = breaker
+            ? "The prior block failed. Watch for a return to the shaded zone."
+            : "The structure shift and fair value gap are confirmed. Watch for a later return.";
+        else if (p.mss != null && at >= p.mss)
+          phase =
+            "Price broke the internal swing with displacement. The gap still needs confirmation.";
+        if (end)
+          phase =
+            (breaker
+              ? "The breaker held. "
+              : "The setup passed its retest rules. ") +
+            sweep +
+            " " +
+            (levels.length
+              ? "Select a target to see it on the chart."
+              : "See the level checks below.");
+        if (r.eq_status && end)
+          phase +=
+            " Sweep check · " +
+            (r.eq_kind || "No matching pair") +
+            " " +
+            (r.eq_kind ? r.eq_status.replaceAll("_", " ") : "");
+        text("phase", phase);
+        if (!end) {
+          text("heading", "Waiting for the setup");
+          text("value", "—");
+          text("summary", "Levels are checked at the setup close.");
+          text(
+            "context",
+            "The final candle can still touch a potential target. Step forward to see which levels remain.",
+          );
+          draw();
+          return;
+        }
+        audit(r);
+        if (!levels.length) {
+          text("heading", "No eligible target");
+          text("value", "—");
+          text("summary", "Setup close   " + fmt(r.dol_close));
+          text(
+            "context",
+            "The scanner found no untouched level with enough evidence. The require filter would exclude this setup.",
+          );
+          draw();
+          return;
+        }
+        levels.forEach((l, i) => {
+          const b = make("button", $("options"));
+          b.value = i + 1;
+          b.onclick = () => {
+            chosen = i + 1;
+            showLevel();
+          };
+          const key = make("span", b, null, "key");
+          make("span", key, i + 1 + "  ·  " + l.sources.join(" + "));
+          make("span", key, fmt(l.price));
+          make(
+            "small",
+            b,
+            fmt(l.distance) +
+              " points from close" +
+              (l.partial ? " · partial data" : ""),
+          );
+        });
+        showLevel();
+      }
+      function jump(n) {
+        at = n;
+        update();
+      }
+      function select(index) {
+        current = index;
+        chosen = 1;
+        const { row: r, pos: p, bars } = cases[index];
+        items = JSON.parse(r.dol_audit);
+        levels = [];
+        for (const a of items) {
+          if (!a.rank) continue;
+          const l = (levels[a.rank - 1] ??= {
+            price: a.price,
+            distance: Math.abs(Number(a.price) - Number(r.dol_close)),
+            sources: [],
+            partial: false,
+          });
+          if (!l.sources.includes(a.source)) l.sources.push(a.source);
+          l.partial = l.partial || a.partial;
+        }
+        $("cases").selectedIndex = index;
+        $("prev").disabled = index === 0;
+        $("next").disabled = index === cases.length - 1;
+        $("slider").min = p.sweep;
+        $("slider").max = p.end;
+        const events = new Map([[p.sweep, "Sweep"]]);
+        if (p.mss != null) events.set(p.mss, "Structure shift");
+        if ("breaker_low" in r) events.set(p.ready, "Block failed");
+        else if (p.fvg != null)
+          events.set(
+            p.fvg,
+            events.has(p.fvg) ? "Shift + gap" : "Gap confirmed",
+          );
+        events.set(p.end, "Setup close");
+        $("steps").replaceChildren();
+        for (const [n, name] of [...events].sort((a, b) => a[0] - b[0])) {
+          const b = make("button", $("steps"), name);
+          b.value = n;
+          b.onclick = () => jump(n);
+        }
+        jump(p.end);
+      }
+      if (!cases.length) {
+        $("nav").hidden = $("body").hidden = true;
+        $("empty").hidden = false;
+      } else {
+        cases.forEach(({ row: r }, i) =>
+          $("cases").add(
+            new Option(
+              i +
+                1 +
+                "  /  " +
+                r.candidate_close_ny.slice(0, 10) +
+                "   ·   " +
+                r.candidate_close_ny.slice(11, 16) +
+                " NY   ·   " +
+                r.direction,
+              i,
+            ),
+          ),
+        );
+        $("prev").onclick = () => select(current - 1);
+        $("next").onclick = () => select(current + 1);
+        $("cases").onchange = (e) => select(e.target.selectedIndex);
+        $("slider").oninput = (e) => jump(+e.target.value);
+        $("back").onclick = () => jump(at - 1);
+        $("forward").onclick = () => jump(at + 1);
+        $("ny").onclick = () => {
+          zone = 0;
+          update();
+        };
+        $("rw").onclick = () => {
+          zone = 1;
+          update();
+        };
+        select(0);
+        window.addEventListener("resize", draw);
+      }
+    </script>
+  </body>
+</html>

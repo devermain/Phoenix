@@ -1,0 +1,153 @@
+{
+  "schema": "ict-replay-7",
+  "demo": true,
+  "symbol": "DEMO",
+  "currency": "USD",
+  "timeline_sha256": "4402f5d2b08a90e9089525ccd60fe820afb60765fe4d534072b2cf94b9913eea",
+  "first_open": "2026-07-13T13:30:00+00:00",
+  "last_close": "2026-12-17T14:36:00+00:00",
+  "bar_count": 11687,
+  "profile": {
+    "symbol": "DEMO",
+    "currency": "USD",
+    "equity": "10000",
+    "risk_percent": "0.50",
+    "tick_size": "0.25",
+    "tick_value_loss": "1.25",
+    "tick_value_profit": "1.25",
+    "volume_min": "0.01",
+    "volume_step": "0.01",
+    "volume_max": "5.00",
+    "round_trip_cost_per_lot": "2.50",
+    "buffer_ticks": 2,
+    "min_r": "1.00",
+    "exit_weights": [
+      50,
+      30,
+      20
+    ]
+  },
+  "settings": {
+    "model": "2022",
+    "equal": null,
+    "dol": "report",
+    "plan": "report",
+    "horizon": 30,
+    "wait_bars": 5,
+    "entry": "close",
+    "range_start": null,
+    "range_end": null,
+    "dol_coverage": null,
+    "tolerance": null,
+    "min_bars": null,
+    "min_pullback": null,
+    "pool_lookback": null,
+    "minutes": 1,
+    "lookback": 5,
+    "start": "08:30:00",
+    "end": "11:00:00",
+    "require_break": false,
+    "bias": null,
+    "factor": null,
+    "require_overlap": false,
+    "require_draw": false,
+    "aligned_only": false,
+    "ob": "report"
+  },
+  "runs": {
+    "fixed": {
+      "signals": 9,
+      "statuses": {
+        "closed": 8,
+        "rejected": 1
+      },
+      "closed": 8,
+      "wins": 5,
+      "losses": 3,
+      "flat": 0,
+      "win_pct": "62.500000",
+      "initial": "10000",
+      "ending": "10172.1500",
+      "net": "172.1500",
+      "return_pct": "1.721500",
+      "winning_net": "282.6500",
+      "losing_net": "110.5000",
+      "costs": "7.6500",
+      "profit_factor": "2.557919",
+      "expectancy": "21.518750",
+      "expectancy_r": "0.433604",
+      "max_drawdown": "107.0000",
+      "max_drawdown_pct": "1.063573",
+      "max_loss_streak": 2,
+      "ambiguous_bars": 1,
+      "moved_stops": 0,
+      "above_budget": 0,
+      "loss_over_budget": 1,
+      "tp1": {
+        "hits": 5,
+        "eligible": 8,
+        "pct": "62.500000",
+        "net": "209.8500"
+      },
+      "tp2": {
+        "hits": 3,
+        "eligible": 7,
+        "pct": "42.857143",
+        "net": "97.3000"
+      },
+      "tp3": {
+        "hits": 0,
+        "eligible": 5,
+        "pct": "0.000000",
+        "net": "0"
+      }
+    },
+    "breakeven": {
+      "signals": 9,
+      "statuses": {
+        "closed": 8,
+        "rejected": 1
+      },
+      "closed": 8,
+      "wins": 6,
+      "losses": 2,
+      "flat": 0,
+      "win_pct": "75.000000",
+      "initial": "10000",
+      "ending": "10165.6500",
+      "net": "165.6500",
+      "return_pct": "1.656500",
+      "winning_net": "272.6500",
+      "losing_net": "107.0000",
+      "costs": "7.6500",
+      "profit_factor": "2.548131",
+      "expectancy": "20.706250",
+      "expectancy_r": "0.416323",
+      "max_drawdown": "107.0000",
+      "max_drawdown_pct": "1.060990",
+      "max_loss_streak": 2,
+      "ambiguous_bars": 1,
+      "moved_stops": 4,
+      "above_budget": 0,
+      "loss_over_budget": 1,
+      "tp1": {
+        "hits": 5,
+        "eligible": 8,
+        "pct": "62.500000",
+        "net": "209.8500"
+      },
+      "tp2": {
+        "hits": 2,
+        "eligible": 7,
+        "pct": "28.571429",
+        "net": "59.3000"
+      },
+      "tp3": {
+        "hits": 0,
+        "eligible": 5,
+        "pct": "0.000000",
+        "net": "0"
+      }
+    }
+  }
+}

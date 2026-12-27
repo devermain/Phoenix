@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Historical replay · ICT 2022</title>
+<style>
+:root{--fg:#172f42;--soft:#576c7a;--teal:#047b71;--blue:#5059b8;--red:#ad4335;--line:#dce4e7;--paper:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f7;color:var(--fg);font:14px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{width:min(1210px,94%);margin:auto}
+header{background:#122d40;color:white}
+header>div,.row,.seg,.tools,.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header>div,.row{justify-content:space-between}
+header>div{min-height:59px;padding:10px 0}
+.brand{font-weight:750;letter-spacing:.1em;font-size:13px}
+.brand svg{width:28px;height:26px}
+.brand span{color:#b0c4cf;font-weight:500;letter-spacing:.03em;border-left:1px solid #506678;padding-left:12px}
+#mode{border-radius:6px;background:#274a5b;color:white;padding:4px 11px;font-size:12px;font-weight:650}
+#mode.demo{background:#ffedc9;color:#704309}
+main{padding:22px 0 34px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(25px,3vw,34px);letter-spacing:-.045em;line-height:1.22}
+h2{font-size:17px;letter-spacing:-.025em}
+p,small,.muted{color:var(--soft);font-size:13px}
+p{margin-top:4px}
+button,select{background:white;font:inherit;color:inherit;cursor:pointer;border:1px solid #cad6dd;border-radius:7px;padding:7px 11px;max-width:100%}
+button:disabled{opacity:.4;cursor:default}
+button:hover:not(:disabled),select:hover{border-color:var(--teal)}
+button:focus-visible,select:focus-visible{outline:3px solid #d29d3a;outline-offset:2px}
+.seg{gap:3px;padding:4px;background:#e2e9ed;border-radius:10px}
+.seg button{background:transparent;border:0;font-size:13px;font-weight:600}
+.seg button[aria-pressed=true]{background:white;box-shadow:0 1px 5px #19334721;color:var(--teal)}
+.seg button.be[aria-pressed=true]{color:var(--blue)}
+.cards,.pair,.detail{display:grid;gap:14px;margin-top:15px}
+.cards{grid-template-columns:repeat(5,minmax(0,1fr))}
+.pair{grid-template-columns:minmax(0,1.65fr) minmax(315px,1fr)}
+article,.cards>div{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:17px 20px;min-width:0}
+.cards>div{padding:13px 16px}
+.cards strong{display:block;font-size:clamp(21px,2vw,29px);font-weight:680;letter-spacing:-.035em;line-height:1.42;overflow-wrap:anywhere}
+.cards small{font-size:12px}
+.pos{color:var(--teal)}
+.neg{color:var(--red)}
+svg{display:block;width:100%;height:210px;overflow:visible}
+#prices{height:269px}
+svg text{font:11px system-ui,sans-serif;fill:var(--soft)}
+.legend{display:flex;gap:13px;color:var(--soft);font-size:12px}
+.legend span:before{content:"";display:inline-block;width:16px;border-top:3px solid var(--teal);margin:0 6px 3px 0}
+.legend .be:before{border-color:var(--blue)}
+.bar{height:7px;background:#e9eff1;border-radius:7px;margin-top:5px;overflow:hidden}
+.bar div{height:100%;background:var(--teal);border-radius:7px}
+#targets>div{margin-top:13px}
+#targets small{font-size:12px}
+#extras,.footline{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
+#extras{display:flex;flex-wrap:wrap;gap:5px 18px;font-size:12px;color:var(--soft)}
+#extras b{color:var(--fg);padding-left:4px}
+#notice{padding:8px 13px;background:#fff3db;border-radius:8px;color:#755014;font-size:13px;margin-top:14px}
+#review{margin-top:15px}
+.tools{gap:6px}
+.tools button{padding:6px 12px;font-size:16px}
+.tools select{font-size:13px;min-height:37px}
+.detail{grid-template-columns:minmax(0,1.72fr) minmax(270px,1fr);margin-top:14px;border-top:1px solid var(--line);padding-top:13px}
+.detail>div{min-width:0}
+#events{border-left:1px solid var(--line);padding-left:17px}
+#events>div{display:grid;grid-template-columns:43px 1fr auto;gap:8px;align-items:start;padding:8px 0;border-bottom:1px solid #edf1f3;font-size:13px}
+#events small{display:block;font-size:12px}
+#events>div>span{color:var(--soft);font-size:12px}
+#events p{overflow-wrap:anywhere}
+footer{color:var(--soft);padding:15px 2px;font-size:12px}
+[hidden]{display:none!important}
+@media(max-width:920px){.cards{grid-template-columns:repeat(3,1fr)}.pair,.detail{grid-template-columns:minmax(0,1fr)}#events{padding:10px 0 0;border:0;border-top:1px solid var(--line)}}
+@media(max-width:575px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.cards>div:last-child{grid-column:span 2}.cards,.pair{gap:8px}.cards>div,article{padding:12px}.tools{width:100%}#cases{width:calc(100% - 84px)}.brand span{font-size:11px}.seg button{padding:7px 8px}.legend{font-size:11px}.row{gap:7px}main{padding-top:16px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand"><svg viewBox="0 0 28 26" aria-hidden="true"><path d="M5 7v16M14 1v21M23 4v12" stroke="#7cdbcb" stroke-width="2"/><path d="M5 11v8M14 5v11M23 6v6" stroke="#7cdbcb" stroke-width="6"/></svg>ICT 2022 <span>HISTORICAL REPLAY</span></div><span id="mode"></span></div></header>
+<main>
+<section class="row"><div><h1 id="title"></h1><p id="subtitle"></p></div><div class="seg" id="policies" role="group" aria-label="Stop policy"></div></section>
+<div id="cards" class="cards" aria-live="polite"></div>
+<section class="pair">
+<article><div class="row"><h2>Closed balance</h2><div id="legend" class="legend"></div></div>
+<p id="balanceNote"></p>
+<svg id="curve" role="img" aria-label="Balance at each closed trade"></svg>
+<small>Trade number by policy. Starting balance is point 0.</small></article>
+<article><h2>Partial exits</h2><p>Hits per eligible trade and net from each target</p>
+<div id="targets"></div><div id="extras"></div>
+</article>
+</section>
+<div id="notice" hidden></div>
+<article id="review">
+<div class="row"><div><h2>Trade journal</h2><p id="audit"></p></div>
+<div class="tools" id="tools">
+<button id="prev" aria-label="Previous setup">‹</button>
+<select aria-label="Select setup" id="cases"></select>
+<button id="next" aria-label="Next setup">›</button>
+<select aria-label="Time zone" id="zone"><option value="ny">New York</option><option value="kigali">Kigali</option></select>
+</div></div>
+<div id="detail" class="detail"><div><div class="row"><b id="setup"></b><b id="result"></b></div>
+<svg id="prices" role="img" aria-label="Candles and planned levels with confirmation boundary"></svg>
+<p id="caption"></p></div><div id="events"></div></div>
+<p class="footline" id="method"></p>
+</article>
+<footer id="foot"></footer>
+</main>
+<script id="data" type="application/json">__REVIEW_DATA__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const {meta:m,runs,clips}=JSON.parse($('data').textContent);
+const cfg=m.settings,unit=m.currency,colors=['#047b71','#5059b8'],red='#b24c40',grid='#e0e8eb';
+const be=r=>r.policy==='breakeven', nameOf=r=>be(r)?'Break-even after TP1':'Fixed stop',color=r=>colors[+be(r)];
+const fmt=(v,n=2)=>v==null?'—':Number(v).toLocaleString('en-US',{maximumFractionDigits:n,minimumFractionDigits:n});
+const cash=v=>v==null?'—':(+v>0?'+':'')+fmt(v);
+const pct=v=>v==null?'—':fmt(v)+'%',tone=v=>+v>0?'pos':+v<0?'neg':'';
+const price=v=>v==null?'—':Number(v).toLocaleString('en-US',{maximumFractionDigits:10});
+function el(parent,tag,label,cls){
+  const e=document.createElement(tag);if(label!=null)e.textContent=label;if(cls)e.className=cls;parent.appendChild(e);return e;
+}
+function shape(svg,tag,attrs,label){
+  const e=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);
+  if(label!=null)e.textContent=label;svg.appendChild(e);return e;
+}
+const line=(g,x1,y1,x2,y2,stroke,dash='')=>shape(g,'line',{x1,y1,x2,y2,stroke,'stroke-dasharray':dash});
+const txt=(g,x,y,t,a='middle')=>shape(g,'text',{x,y,'text-anchor':a},t);
+let selected=0,idx=0,zone='ny';
+$('mode').textContent=m.demo?'DEMO  ·  Fictional candles':'Offline simulation  ·  User data';
+if(m.demo)$('mode').className='demo';
+$('title').textContent=m.symbol+' / Backtest review';
+$('subtitle').textContent=(cfg.model==='2022'?'2022 mentorship':'Breaker')+'  ·  '+cfg.minutes+' min  ·  '+cfg.start.slice(0,5)+'–'+cfg.end.slice(0,5)+' New York  ·  '+(cfg.entry==='midpoint'?'Midpoint limit':'Next open')+'  ·  '+cfg.horizon+' bars max';
+$('foot').textContent=(m.demo?'These fictional scenarios test the software. They cannot measure a market edge. ':'Simulated results depend on the supplied history and instrument profile. ')+fmt(m.bar_count,0)+' completed candles. Fixed sizing equity '+fmt(m.profile.equity)+' '+unit+' at '+pct(m.profile.risk_percent)+' planned risk. Net includes estimated costs. R uses the original planned cash risk. Drawdown uses fully closed trades only. No broker connection.';
+runs.forEach((run,i)=>{
+  const b=el($('policies'),'button',nameOf(run),be(run)?'be':'');
+  b.onclick=()=>{selected=i;refresh()};
+  el($('legend'),'span',be(run)?'Break-even':'Fixed',be(run)?'be':'');
+});
+function balance(){
+  const g=$('curve'),w=g.clientWidth,h=210,left=70,right=w-18;
+  g.replaceChildren();
+  const curves=runs.map(r=>[+r.stats.initial,...r.records.filter(d=>d.status==='closed').map(d=>+d.balance)]);
+  const count=Math.max(...curves.map(a=>a.length))-1;
+  if(!count){txt(g,w/2,105,'No trades closed');return}
+  let lo=Infinity,hi=-Infinity;
+  for(const a of curves)for(const n of a){lo=Math.min(lo,n);hi=Math.max(hi,n)}
+  const pad=Math.max((hi-lo)*.08,.01);hi+=pad;lo-=pad;
+  const x=i=>left+i*(right-left)/count,y=v=>18+158*(hi-v)/(hi-lo);
+  for(let i=0;i<=4;i++){
+    const val=lo+i*(hi-lo)/4;
+    line(g,left,y(val),right,y(val),grid);
+    txt(g,left-8,y(val)+4,fmt(val,hi-lo<5?2:0),'end');
+  }
+  const ticks=Math.min(count,Math.max(2,Math.floor((right-left)/38)));
+  for(let j=0;j<=ticks;j++){const i=Math.round(j*count/ticks);txt(g,x(i),199,i)}
+  line(g,left,y(curves[0][0]),right,y(curves[0][0]),'#91a4af','4 4');
+  for(const k of runs.map((_,i)=>i).sort((a,b)=>(a===selected)-(b===selected))){
+    const a=curves[k],c=color(runs[k]),active=k===selected;
+    shape(g,'polyline',{points:a.map((v,i)=>x(i)+','+y(v)).join(' '),stroke:c,fill:'none','stroke-width':active?2.7:1.8,'stroke-linejoin':'round','stroke-dasharray':active?'':'5 3',opacity:active?1:.65});
+    a.forEach((v,i)=>{
+      if(count>100&&i!==count)return;
+      const dot=shape(g,'circle',{cx:x(i),cy:y(v),r:active?3.7:2.5,fill:c,stroke:'white'});
+      shape(dot,'title',{},nameOf(runs[k])+' · '+i+' · '+fmt(v)+' '+unit);
+    });
+  }
+}
+function refresh(){
+  const r=runs[selected],s=r.stats;
+  runs.forEach((_,i)=>$('policies').children[i].setAttribute('aria-pressed',String(i===selected)));
+  $('cards').replaceChildren();
+  for(const [label,value,detail,cls] of [
+    ['Net result · '+unit,cash(s.net),pct(s.return_pct)+' on starting balance',tone(s.net)],
+    ['Win rate',pct(s.win_pct),s.wins+' wins · '+s.losses+' losses · '+s.flat+' flat'],
+    ['Profit factor',fmt(s.profit_factor),+s.losing_net?'Net gains ÷ net losses':'No losing trades'],
+    ['Max drawdown',pct(s.max_drawdown_pct),fmt(s.max_drawdown)+' '+unit+' peak to low'],
+    ['Expectancy',s.expectancy_r==null?'—':fmt(s.expectancy_r,3)+' R',fmt(s.expectancy)+' '+unit+' per trade']]){
+    const card=el($('cards'),'div');el(card,'small',label);el(card,'strong',value,cls);el(card,'small',detail);
+  }
+  $('balanceNote').textContent=s.closed+' closed of '+s.signals+' setups  ·  '+fmt(s.initial)+' → '+fmt(s.ending)+' '+unit;
+  balance();
+  $('targets').replaceChildren();
+  for(let i=1;i<=3;i++){
+    const z=s['tp'+i],group=el($('targets'),'div'),head=el(group,'div',null,'row');
+    el(head,'b','TP'+i+'  ·  '+z.hits+' / '+z.eligible);
+    el(head,'small',pct(z.pct)+'   ·   '+cash(z.net)+' '+unit);
+    const fill=el(el(group,'div',null,'bar'),'div');fill.style.width=(+z.pct||0)+'%';fill.style.background=color(r);
+  }
+  $('extras').replaceChildren();
+  for(const [k,v] of [['Longest losing streak',s.max_loss_streak],['Costs',fmt(s.costs)+' '+unit],['Stops moved',s.moved_stops],['Incomplete',s.statuses.incomplete||0]])el(el($('extras'),'span',k),'b',v);
+  const warnings=[];
+  if(s.ambiguous_bars)warnings.push('Ambiguous candles '+s.ambiguous_bars);
+  if(s.above_budget)warnings.push('Fills above risk budget '+s.above_budget);
+  if(s.loss_over_budget)warnings.push('Losses above budget '+s.loss_over_budget);
+  if(s.statuses.incomplete)warnings.push('Incomplete setups excluded from results '+s.statuses.incomplete);
+  $('notice').hidden=!warnings.length;$('notice').textContent=warnings.join('   ·   ');
+  $('audit').textContent=s.signals?Object.entries(s.statuses).map(([k,v])=>v+' '+k.replaceAll('_',' ')).join('  ·  '):'No setups matched the selected rules.';
+  $('cases').replaceChildren();
+  r.records.forEach((d,j)=>{const option=el($('cases'),'option','#'+d.id+'  ·  '+d.signal_ny.slice(0,10)+'  ·  '+(d.net==null?d.status:cash(d.net)));option.value=j});
+  $('detail').hidden=$('tools').hidden=!s.signals;
+  $('method').textContent=(be(r)?'The stop moves to the fill price from the candle after TP1. Costs and gaps still apply. ':'The original stop stays in place. ')+
+  'On uncertain bars, the stop takes priority. A midpoint wick entry needs a confirming close to earn a target on that bar. Times identify candle opens.';
+  drawTrade();
+}
+function drawTrade(){
+  const run=runs[selected],d=run.records[idx];if(!d)return;
+  $('cases').value=idx;$('prev').disabled=idx===0;$('next').disabled=idx===run.records.length-1;
+  const clip=clips[run.policy+'-'+d.id],data=clip.bars,clock=zone==='ny'?0:1,signal=d['signal_'+zone];
+  $('setup').textContent=(d.direction==='bullish'?'Long':'Short')+'  ·  '+signal.slice(0,10)+'  ·  Confirmed '+signal.slice(11,16);
+  $('result').textContent=d.net==null?d.status:cash(d.net)+' '+unit+'  /  '+fmt(d.net_r,3)+' R';
+  $('result').className=tone(d.net);
+  const g=$('prices'),w=g.clientWidth;g.replaceChildren();
+  const levels=[['Stop',d.initial_stop,red],['Entry',d.fill_price??d.reference,'#496476'],...d.targets.map((t,i)=>['TP'+(i+1),t.price,colors[0]])].filter(t=>t[1]!=null);
+  const values=[...levels.map(l=>+l[1]),...data.flatMap(b=>[+b[3],+b[4]])];
+  const lo=Math.min(...values),hi=Math.max(...values),right=w-(w<410?84:107),left=15;
+  const dx=(right-left)/data.length,x=i=>left+(i+.5)*dx,y=v=>22+201*(hi-v)/(hi-lo||1);
+  const edge=x(clip.signal)+dx/2;
+  shape(g,'rect',{x:left,y:12,width:edge-left,height:223,fill:'#f1f5f8',rx:4});
+  line(g,edge,12,edge,235,'#95a5b2','3 3');
+  for(let i=0;i<5;i++)line(g,left,22+i*50,right,22+i*50,grid);
+  let prevY=2;
+  const sorted=levels.sort((a,b)=>+b[1]-a[1]);
+  sorted.forEach(([name,val,c],i)=>{
+    const cy=Math.min(232-(sorted.length-1-i)*17,Math.max(prevY+17,y(+val)));prevY=cy;
+    line(g,left,y(+val),right,y(+val),c,'4 4');line(g,right,y(+val),right+5,cy,c);
+    txt(g,right+7,cy+4,name+' '+price(val),'start').style.fill=c;
+  });
+  const move=d.events.find(e=>e.action==='move_next_bar');
+  if(move)line(g,x(clip.signal+move.bar)+dx/2,y(+move.price),right,y(+move.price),red,'5 2');
+  const every=Math.max(1,Math.ceil(49/dx)),bw=Math.max(.7,Math.min(dx*.62,19));
+  data.forEach((b,i)=>{
+    const [,,o,h,l,c]=b.map(Number),ink=c>=o?colors[0]:red;
+    line(g,x(i),y(h),x(i),y(l),ink);
+    const body=shape(g,'rect',{x:x(i)-bw/2,y:y(Math.max(o,c)),width:bw,height:Math.max(1.2,Math.abs(y(o)-y(c))),fill:ink,rx:.8});
+    shape(body,'title',{},b[clock]+'  O '+o+'  H '+h+'  L '+l+'  C '+c);
+    if(i%every===0)txt(g,x(i),253,b[clock]);
+  });
+  for(const e of d.events)if(e.net!=null)shape(g,'circle',{cx:x(clip.signal+e.bar),cy:y(+e.price),r:4.4,fill:+e.net<0?red:colors[1],stroke:'#fff','stroke-width':1.4});
+  $('caption').textContent='Shaded candles precede entry eligibility. Dots show exits. '+(d.fill_risk!=null?'Risk at fill '+fmt(d.fill_risk)+' / '+fmt(d.risk_budget)+' '+unit+' budget.':'No entry filled.');
+  const events=$('events');events.replaceChildren();el(events,'b','Execution log  ·  '+(clock?'Kigali':'New York'));
+  const labels={open:'Filled at open',midpoint:'Midpoint filled',stop:'Stopped out',gap_stop:'Gap through stop',stop_first:'Both touched · stop first',uncertain_wick:'Target timing uncertain',move_next_bar:'Stop moves next candle',session_end:'Session close',time_exit:'Time limit'};
+  for(const e of d.events){
+    const item=el(events,'div');el(item,'span',e['open_'+zone].slice(11,16));const mid=el(item,'section');
+    el(mid,'b',labels[e.action]||e.action);if(e.price!=null)el(mid,'small',price(e.lots)+' lots at '+price(e.price));
+    if(e.net!=null)el(item,'b',cash(e.net),tone(e.net));
+  }
+  if(d.status!=='closed')el(events,'p',d.reason+(d.status==='incomplete'?' · Excluded from totals.':''));
+  if(d.ambiguous)el(events,'p','Candle data cannot establish the full order of touches.');
+  if(d.net!=null)el(events,'p','Gross '+cash(d.gross)+'  ·  Costs '+fmt(d.costs)+' '+unit);
+}
+$('prev').onclick=()=>{if(idx>0){idx--;drawTrade()}};
+$('next').onclick=()=>{if(idx+1<runs[selected].records.length){idx++;drawTrade()}};
+$('cases').onchange=()=>{idx=+$('cases').value;drawTrade()};
+$('zone').onchange=()=>{zone=$('zone').value;drawTrade()};
+window.addEventListener('resize',()=>{balance();drawTrade()});
+refresh();
+</script>
+</body>
+</html>

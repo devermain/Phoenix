@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Trade planner · ICT 2022</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#152e40;--teal:#076a59;--rust:#ab4035;--line:#d7e2e6;--grey:#516779;--blue:#325f98;font:15px/1.45 system-ui,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}
+body{background:#f1f5f6;margin:0}
+main{max-width:1340px;margin:auto;padding:20px 32px}
+header,.top,.flex,.nav,.clock,.row,.label,.legend,.key,.choices{display:flex;gap:10px;align-items:center}
+header,.top,.flex,.row{justify-content:space-between;flex-wrap:wrap}
+header{border-bottom:1px solid #c9d7dd;padding-bottom:15px}
+header,.small,footer,summary,#sub{font-size:13px;color:var(--grey)}
+.label,.caps,th{font-size:11px;letter-spacing:1.4px;font-weight:740;text-transform:uppercase;color:var(--teal)}
+.label svg{width:24px;height:23px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(29px,3vw,38px);line-height:1.18;letter-spacing:-1.6px}
+h2{font-size:19px;letter-spacing:-.5px}
+#sub{margin-top:5px;overflow-wrap:anywhere}
+.top{margin:18px 0}
+.nav{max-width:100%;gap:6px}
+button,select{font:600 13px system-ui;color:var(--ink);border:1px solid #c8d5da;border-radius:8px;background:white;cursor:pointer;padding:10px 12px}
+select{min-width:0;max-width:100%}
+button:disabled{opacity:.35;cursor:default}
+button:hover:enabled{border-color:#669c99;background:#ebf4f5}
+button[aria-pressed=true],button[aria-pressed=true]:hover{background:#193e50;color:white;border-color:#193e50}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #25aa96;outline-offset:2px}
+.arrow{font-size:18px;line-height:1.2;padding:7px 12px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 369px;gap:15px}
+article,aside,section,#empty,details{background:white;border:1px solid var(--line);padding:19px;border-radius:14px;min-width:0}
+.clock{gap:0}
+.clock button{font-size:12px;padding:6px 10px;border-radius:0 6px 6px 0}
+.clock button:first-child{border-radius:6px 0 0 6px}
+#side{border-radius:6px;font-weight:680;padding:4px 9px;font-size:12px;background:#def4ec;color:var(--teal)}
+#side.short{background:#f9e8e3;color:#983a30}
+.key{font-weight:650;flex-wrap:wrap;font-size:14px}
+.legend{gap:8px 18px;font-size:12px;flex-wrap:wrap;color:var(--grey);margin:12px 0 5px}
+.legend b{display:inline-block;vertical-align:middle;width:14px;border-top:2px solid;margin:0 5px 2px 0}
+#plot{overflow-x:auto;overscroll-behavior-x:contain}
+#chart{display:block;touch-action:pan-x pan-y}
+#ohlc{font:13px/1.5 Consolas,monospace;color:var(--grey);min-height:24px;white-space:pre-wrap}
+#hint{border-top:1px solid var(--line);margin-top:10px;padding-top:11px;font-size:13px}
+#size{font-size:30px;line-height:1.16;margin:8px 0 5px;letter-spacing:-1px;font-weight:730}
+#metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.metric{padding:11px;background:#f3f6f8;border-radius:9px;overflow-wrap:anywhere}
+.metric span{color:var(--grey);font-size:12px;display:block}
+.metric strong{font-size:17px}
+#rejected,#note{font-size:13px;line-height:1.5;padding:12px;border-radius:8px;background:#f3f6f8;margin-top:12px}
+#rejected{background:#fff3e3;color:#824000;font-size:14px}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:13px}
+td,th{padding:8px 2px;border-bottom:1px solid #e0e7eb}
+th{color:var(--grey);font-size:10px;letter-spacing:1px}
+td:first-child,th:first-child{text-align:left}
+td:first-child{color:var(--teal);font-weight:700}
+td small{display:block;color:var(--grey);font-weight:500}
+#outcomes,details{margin-top:15px}
+.choices{flex-wrap:wrap;gap:6px}
+#result{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:16px;margin-top:15px}
+#result>div{padding:12px 15px;border-radius:9px;background:#f3f6f8;min-width:0;overflow-wrap:anywhere}
+#result strong{display:block;font-size:22px;letter-spacing:-.6px;margin-top:2px}
+#result .win{background:#e1f5ed;color:var(--teal)}
+#result .loss{background:#fcebe8;color:#a0362d}
+#path{font-size:13px;margin-top:11px}
+details{padding:15px 19px}
+summary{cursor:pointer;color:var(--ink);font-weight:660}
+#math{margin-top:10px;line-height:1.65}
+#settings{margin-top:8px}
+footer{margin:14px 0}
+[hidden]{display:none!important}
+@media(max-width:940px){main{padding:15px}.grid{grid-template-columns:1fr}article,aside,section{padding:15px}}
+@media(max-width:580px){main{padding:11px}.nav{width:100%}select{flex:1;font-size:12px}.top{gap:14px}#result{grid-template-columns:1fr 1fr;gap:8px}#result>div:last-child{grid-column:1/-1}#result strong{font-size:19px}.choices{display:grid;grid-template-columns:1fr 1fr;width:100%}.choices button{font-size:12px;padding:9px 5px}.key{font-size:13px}#ohlc{font-size:12px}article,aside,section{padding:12px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="label"><svg viewBox="0 0 26 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 18h24M1 12h17M1 6h10"/><circle cx="21" cy="6" r="3"/></svg>ICT 2022 &nbsp;/&nbsp; Risk management</div><div id="info"></div></header>
+<div class="top"><div><h1>Trade planner</h1><p id="sub"></p></div>
+<div id="nav" class="nav"><button class="arrow" id="prev" aria-label="Previous setup">&#8592;</button><select id="cases" aria-label="Setup by New York date"></select><button class="arrow" id="next" aria-label="Next setup">&#8594;</button></div></div>
+<div id="empty" hidden><h2>No matching setups</h2><p>Try --plan report to inspect excluded setups, or check the input and filters.</p></div>
+<div id="body">
+<div class="grid">
+<article>
+<div class="flex"><div class="key"><span id="side"></span><span id="time"></span></div>
+<div class="clock"><button id="ny" aria-pressed="true">New York</button><button id="rw" aria-pressed="false">Kigali</button></div></div>
+<div class="legend" id="legend"><span><b style="color:#325f98"></b>Entry reference</span><span><b style="color:#ae4035"></b>Stop</span><span><b style="color:#087764"></b>Take profit</span></div>
+<div id="plot"><svg id="chart" role="img" aria-label="Closed candles through confirmation and hypothetical price levels"></svg></div>
+<div id="ohlc"></div>
+<p id="hint"></p>
+</article>
+<aside>
+<div class="flex"><span class="caps" id="title">Position size</span><span id="basis" class="small"></span></div>
+<div id="size"></div><p id="budget" class="small"></p>
+<div id="rejected" hidden></div>
+<div id="approved">
+<div id="metrics">
+<div class="metric"><span>Entry reference</span><strong id="entry"></strong></div>
+<div class="metric"><span>Stop price</span><strong id="stop"></strong></div>
+<div class="metric"><span>Modeled risk</span><strong id="risk"></strong></div>
+<div class="metric"><span>All targets reached</span><strong id="ratio"></strong></div>
+</div>
+<table><thead><tr><th>Exit</th><th>Price</th><th>Lots</th><th>Net gain</th></tr></thead><tbody id="legs"></tbody></table>
+<p id="note"></p>
+</div>
+</aside>
+</div>
+<section id="outcomes">
+<div class="flex"><h2>What if price reverses?</h2><div class="choices" id="choices"></div></div>
+<div id="result" aria-live="polite">
+<div><span class="small">Gains from exits</span><strong id="gains"></strong></div>
+<div><span class="small">Loss on remainder</span><strong id="remainder"></strong></div>
+<div id="total"><span class="small">Net result after costs</span><strong id="net"></strong></div>
+</div>
+<p id="path"></p>
+</section>
+<details id="inputs"><summary>How the size and risk were calculated</summary><p id="math"></p><p class="small" id="settings"></p></details>
+</div>
+<footer>Offline illustration only. The chart stops at setup confirmation. Scenarios assume fills at the stated prices and a fixed cost per lot. Gaps, changing tick values or execution costs can increase losses. There is no live connection or performance record.</footer>
+</main>
+<script id="data" type="application/json">__REVIEW_DATA__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),text=(id,v)=>$(id).textContent=v;
+const data=JSON.parse($('data').textContent),cases=data.cases,chart=$('chart');
+const fmt=(x,min=0,max=10)=>Number(x).toLocaleString('en-US',{minimumFractionDigits:min,maximumFractionDigits:max});
+const money=x=>fmt(x,2,8),rFmt=x=>fmt(x,0,6)+'R';
+const make=(tag,parent,v)=>{const e=document.createElement(tag);if(v!=null)e.textContent=v;parent.appendChild(e);return e};
+const press=(e,v)=>e.setAttribute('aria-pressed',String(v));
+const ready=r=>r.plan_status==='planned';
+let current=0,zone=0,paths=[];
+text('info',(data.demo?'Fictional examples':'Historical setups')+'  /  '+cases.filter(c=>ready(c.row)).length+' of '+cases.length+' planned');
+function svg(tag,attrs,v){
+ const e=document.createElementNS('http://www.w3.org/2000/svg',tag);
+ for(const [k,val] of Object.entries(attrs))e.setAttribute(k,val);
+ if(v!=null)e.textContent=v;
+ chart.appendChild(e);return e;
+}
+function draw(){
+ if(!cases.length)return;
+ const {bars,row:r,pos:p}=cases[current],active=ready(r),up=r.direction==='bullish';
+ const levels=active?[['Entry',r.entry_price,'#325f98'],['Stop',r.stop_price,'#aa3d33']]:[];
+ for(let n=1;n<=r.exit_count;n++)levels.push(['TP'+n,r['tp'+n+'_price'],'#087764']);
+ const prices=bars.flatMap(b=>b.p.map(Number)).concat(levels.map(l=>+l[1]));
+ const high=Math.max(...prices),low=Math.min(...prices),span=high-low||1;
+ const width=Math.max(326,$('plot').clientWidth,bars.length*13+146),height=Math.min(425,Math.max(318,Math.round(window.innerHeight*.45)));
+ const right=width-(active?125:78),dx=(right-15)/bars.length,bw=Math.min(19,dx*.56);
+ const x=i=>8+(i+.5)*dx,y=n=>26+(high-Number(n))/span*(height-79);
+ chart.replaceChildren();chart.setAttribute('width',width);chart.setAttribute('height',height);chart.setAttribute('viewBox',[0,0,width,height].join(' '));
+ const line=(x1,y1,x2,y2,stroke,sw=1,dash='')=>svg('line',{x1,y1,x2,y2,stroke,'stroke-width':sw,'stroke-dasharray':dash});
+ const label=(x,y,s,fill='#546b78',anchor='start')=>svg('text',{x,y,fill,'font-size':11,'text-anchor':anchor},s);
+ if(active){
+   const entry=y(r.entry_price);
+   for(const [v,fill] of [[r.stop_price,'#fff1ef'],[r['tp'+r.exit_count+'_price'],'#e8f6f0']]){
+     const edge=y(v);svg('rect',{x:x(p.sweep),y:Math.min(edge,entry),width:right-x(p.sweep),height:Math.abs(edge-entry),fill});
+   }
+ }
+ for(let i=0;i<=4;i++){
+   const v=low+span*i/4;line(6,y(v),right,y(v),'#dce6eb');
+   if(!active)label(right+7,y(v)+4,fmt(v));
+ }
+ const spacing=Math.max(1,Math.ceil(53/dx));
+ bars.forEach((bar,i)=>{
+   const [o,h,l,c]=bar.p.map(Number),color=c>=o?'#0e8072':'#c65348';
+   line(x(i),y(h),x(i),y(l),color,1.7);
+   svg('rect',{x:x(i)-bw/2,y:Math.min(y(o),y(c)),width:bw,height:Math.max(1.5,Math.abs(y(o)-y(c))),fill:color,rx:1});
+   if((p.end-i)%spacing===0&&x(i)>19)label(x(i),height-14,bar.t[zone],'#546b78','middle');
+ });
+ const tags=levels.map(([name,price,color])=>({name,price,color,yy:y(price)})).sort((a,b)=>a.yy-b.yy);
+ let last=0;
+ for(const t of tags){t.position=Math.max(t.yy,last+26);last=t.position}
+ last=height-15;
+ for(let i=tags.length-1;i>=0;i--){const t=tags[i];t.position=Math.min(t.position,last-26);last=t.position}
+ for(const t of tags){
+   line(6,t.yy,right,t.yy,t.color,1.3,'5 4');line(right,t.yy,right+10,t.position,t.color,1.5);
+   svg('rect',{x:right+10,y:t.position-11,width:114,height:22,fill:t.color,rx:5});
+   label(right+17,t.position+4,t.name,'white');label(width-8,t.position+4,fmt(t.price),'white','end');
+ }
+ const anchor=bars.findIndex((b,i)=>i>=p.sweep&&+b.p[up?2:1]===+r.stop_anchor);
+ if(anchor>=0)svg('circle',{cx:x(anchor),cy:y(r.stop_anchor),r:3.8,stroke:'#832e2b',fill:'#fff','stroke-width':2});
+ const cursor=svg('line',{y1:10,y2:height-32,stroke:'#547886','stroke-dasharray':'3 4',visibility:'hidden'});
+ function read(i){const b=bars[i],a=b.p.map(v=>fmt(v));text('ohlc',b.t[zone]+'   O '+a[0]+'   H '+a[1]+'   L '+a[2]+'   C '+a[3])}
+ chart.onpointermove=e=>{
+   const i=Math.min(p.end,Math.max(0,Math.floor((e.clientX-chart.getBoundingClientRect().left-8)/dx)));
+   cursor.setAttribute('visibility','visible');cursor.setAttribute('x1',x(i));cursor.setAttribute('x2',x(i));read(i);
+ };
+ chart.onpointerleave=()=>{cursor.setAttribute('visibility','hidden');read(p.end)};
+ read(p.end);$('plot').scrollLeft=width;
+}
+function scenario(k){
+ const v=paths[k],r=cases[current].row;
+ for(const b of $('choices').children)press(b,+b.value===k);
+ text('gains',money(v.realized));text('remainder',money(v.stop_loss));
+ text('net',(Number(v.net)>0?'+':'')+money(v.net)+' '+r.currency+'  /  '+rFmt(v.r));
+ $('total').className=+v.net>0?'win':+v.net<0?'loss':'';
+ const n=Number(v.remaining);
+ text('path',n===0?'All planned exits fill. No volume remains at the stop.':(k===0?'No target fills. ':('After TP'+k+', '))+fmt(n)+(n===1?' lot closes':' lots close')+' at the original stop of '+fmt(r.stop_price)+'. The stop stays fixed.');
+}
+function clock(n){
+ zone=n;press($('ny'),!n);press($('rw'),!!n);
+ const c=cases[current];text('time',c.bars[c.pos.end].end[zone]+' close · '+(zone?'Kigali':'New York'));draw();
+}
+function select(i){
+ current=i;
+ const r=cases[i].row,ok=ready(r),up=r.direction==='bullish',breaker='breaker_low' in r;
+ $('cases').selectedIndex=i;$('prev').disabled=i===0;$('next').disabled=i===cases.length-1;
+ text('sub',data.symbol+'   /   '+data.minutes+' min   /   '+(breaker?'Breaker block':'2022 model')+'   /   '+r.currency+' account');
+ text('side',up?'Bullish':'Bearish');$('side').className=up?'':'short';
+ text('title',ok?'Position size':'No plan');text('basis',r.entry_basis==='close'?'Close reference':breaker?'Breaker midpoint':'FVG midpoint');
+ text('size',ok?fmt(r.plan_lots,2)+' lots':'Setup excluded');
+ text('budget',money(r.risk_budget)+' '+r.currency+' budget   ·   '+fmt(r.risk_percent)+'% of '+money(r.equity));
+ $('legend').hidden=$('approved').hidden=$('outcomes').hidden=!ok;$('rejected').hidden=ok;
+ text('rejected',ok?'':r.plan_note);
+ text('hint','The circle marks the '+(up?'lowest low':'highest high')+' from the sweep through confirmation at '+fmt(r.stop_anchor)+'. '+(ok?'The stop sits '+r.buffer_ticks+' ticks beyond it. ':'')+(r.entry_basis==='midpoint'?'A future retracement is hypothetical.':'The closing price is an entry reference. No fill is assumed.'));
+ $('legs').replaceChildren();$('choices').replaceChildren();
+ paths=JSON.parse(r.scenarios);
+ if(ok){
+   text('entry',fmt(r.entry_price));text('stop',fmt(r.stop_price));text('risk',money(r.plan_risk)+' '+r.currency);text('ratio',rFmt(r.net_r));text('note',r.plan_note);
+   for(let j=1;j<=r.exit_count;j++){
+     const t='tp'+j+'_',row=make('tr',$('legs')),td=make('td',row,'TP'+j);
+     make('small',td,r[t+'source']);make('td',row,fmt(r[t+'price']));make('td',row,fmt(r[t+'lots'],2));make('td',row,money(r[t+'net']));
+   }
+   paths.forEach((v,k)=>{
+     const b=make('button',$('choices'),k===0?'Stop first':k===r.exit_count?'All targets':'TP'+k+' then stop');
+     b.value=k;b.onclick=()=>scenario(k);
+   });
+   scenario(r.exit_count>1?1:r.exit_count);
+ }
+ const cost=money(r.round_trip_cost_per_lot);
+ text('math',r.loss_per_lot==null?r.plan_note:fmt(r.stop_ticks)+' ticks × '+money(r.tick_value_loss)+' per tick + '+cost+' in costs = '+money(r.loss_per_lot)+' '+r.currency+' of modeled loss per lot. '+(ok?'Size is rounded down to a permitted volume. One R equals '+money(r.plan_risk)+' '+r.currency+' of planned risk.':r.plan_note));
+ text('settings','Tick size '+fmt(r.tick_size)+'  ·  Profit per tick per lot '+money(r.tick_value_profit)+'  ·  Lot limits '+fmt(r.volume_min)+' to '+fmt(r.volume_max)+'  ·  Step '+fmt(r.volume_step)+'  ·  Intended split '+r.exit_weights+'  ·  Minimum combined reward '+rFmt(r.min_r)+'. Each setup uses the same equity independently.');
+ clock(zone);
+}
+if(!cases.length){$('nav').hidden=$('body').hidden=true;$('empty').hidden=false}
+else{
+ cases.forEach(({row:r},i)=>$('cases').add(new Option((i+1)+'  /  '+r.candidate_close_ny.slice(0,10)+'   ·   '+r.candidate_close_ny.slice(11,16)+' NY   ·   '+r.direction,i)));
+ $('prev').onclick=()=>select(current-1);$('next').onclick=()=>select(current+1);
+ $('cases').onchange=e=>select(e.target.selectedIndex);
+ $('ny').onclick=()=>clock(0);$('rw').onclick=()=>clock(1);
+ select(0);window.addEventListener('resize',draw);
+}
+</script>
+</body>
+</html>

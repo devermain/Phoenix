@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Trade planner · ICT 2022</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#152e40;--teal:#076a59;--rust:#ab4035;--line:#d7e2e6;--grey:#516779;--blue:#325f98;font:15px/1.45 system-ui,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}
+body{background:#f1f5f6;margin:0}
+main{max-width:1340px;margin:auto;padding:20px 32px}
+header,.top,.flex,.nav,.clock,.row,.label,.legend,.key,.choices{display:flex;gap:10px;align-items:center}
+header,.top,.flex,.row{justify-content:space-between;flex-wrap:wrap}
+header{border-bottom:1px solid #c9d7dd;padding-bottom:15px}
+header,.small,footer,summary,#sub{font-size:13px;color:var(--grey)}
+.label,.caps,th{font-size:11px;letter-spacing:1.4px;font-weight:740;text-transform:uppercase;color:var(--teal)}
+.label svg{width:24px;height:23px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(29px,3vw,38px);line-height:1.18;letter-spacing:-1.6px}
+h2{font-size:19px;letter-spacing:-.5px}
+#sub{margin-top:5px;overflow-wrap:anywhere}
+.top{margin:18px 0}
+.nav{max-width:100%;gap:6px}
+button,select{font:600 13px system-ui;color:var(--ink);border:1px solid #c8d5da;border-radius:8px;background:white;cursor:pointer;padding:10px 12px}
+select{min-width:0;max-width:100%}
+button:disabled{opacity:.35;cursor:default}
+button:hover:enabled{border-color:#669c99;background:#ebf4f5}
+button[aria-pressed=true],button[aria-pressed=true]:hover{background:#193e50;color:white;border-color:#193e50}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #25aa96;outline-offset:2px}
+.arrow{font-size:18px;line-height:1.2;padding:7px 12px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 369px;gap:15px}
+article,aside,section,#empty,details{background:white;border:1px solid var(--line);padding:19px;border-radius:14px;min-width:0}
+.clock{gap:0}
+.clock button{font-size:12px;padding:6px 10px;border-radius:0 6px 6px 0}
+.clock button:first-child{border-radius:6px 0 0 6px}
+#side{border-radius:6px;font-weight:680;padding:4px 9px;font-size:12px;background:#def4ec;color:var(--teal)}
+#side.short{background:#f9e8e3;color:#983a30}
+.key{font-weight:650;flex-wrap:wrap;font-size:14px}
+.legend{gap:8px 18px;font-size:12px;flex-wrap:wrap;color:var(--grey);margin:12px 0 5px}
+.legend b{display:inline-block;vertical-align:middle;width:14px;border-top:2px solid;margin:0 5px 2px 0}
+#plot{overflow-x:auto;overscroll-behavior-x:contain}
+#chart{display:block;touch-action:pan-x pan-y}
+#ohlc{font:13px/1.5 Consolas,monospace;color:var(--grey);min-height:24px;white-space:pre-wrap}
+#hint{border-top:1px solid var(--line);margin-top:10px;padding-top:11px;font-size:13px}
+#size{font-size:30px;line-height:1.16;margin:8px 0 5px;letter-spacing:-1px;font-weight:730}
+#metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.metric{padding:11px;background:#f3f6f8;border-radius:9px;overflow-wrap:anywhere}
+.metric span{color:var(--grey);font-size:12px;display:block}
+.metric strong{font-size:17px}
+#rejected,#note{font-size:13px;line-height:1.5;padding:12px;border-radius:8px;background:#f3f6f8;margin-top:12px}
+#rejected{background:#fff3e3;color:#824000;font-size:14px}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:13px}
+td,th{padding:8px 2px;border-bottom:1px solid #e0e7eb}
+th{color:var(--grey);font-size:10px;letter-spacing:1px}
+td:first-child,th:first-child{text-align:left}
+td:first-child{color:var(--teal);font-weight:700}
+td small{display:block;color:var(--grey);font-weight:500}
+#outcomes,details{margin-top:15px}
+.choices{flex-wrap:wrap;gap:6px}
+#result{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:16px;margin-top:15px}
+#result>div{padding:12px 15px;border-radius:9px;background:#f3f6f8;min-width:0;overflow-wrap:anywhere}
+#result strong{display:block;font-size:22px;letter-spacing:-.6px;margin-top:2px}
+#result .win{background:#e1f5ed;color:var(--teal)}
+#result .loss{background:#fcebe8;color:#a0362d}
+#path{font-size:13px;margin-top:11px}
+details{padding:15px 19px}
+summary{cursor:pointer;color:var(--ink);font-weight:660}
+#math{margin-top:10px;line-height:1.65}
+#settings{margin-top:8px}
+footer{margin:14px 0}
+[hidden]{display:none!important}
+@media(max-width:940px){main{padding:15px}.grid{grid-template-columns:1fr}article,aside,section{padding:15px}}
+@media(max-width:580px){main{padding:11px}.nav{width:100%}select{flex:1;font-size:12px}.top{gap:14px}#result{grid-template-columns:1fr 1fr;gap:8px}#result>div:last-child{grid-column:1/-1}#result strong{font-size:19px}.choices{display:grid;grid-template-columns:1fr 1fr;width:100%}.choices button{font-size:12px;padding:9px 5px}.key{font-size:13px}#ohlc{font-size:12px}article,aside,section{padding:12px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="label"><svg viewBox="0 0 26 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 18h24M1 12h17M1 6h10"/><circle cx="21" cy="6" r="3"/></svg>ICT 2022 &nbsp;/&nbsp; Risk management</div><div id="info"></div></header>
+<div class="top"><div><h1>Trade planner</h1><p id="sub"></p></div>
+<div id="nav" class="nav"><button class="arrow" id="prev" aria-label="Previous setup">&#8592;</button><select id="cases" aria-label="Setup by New York date"></select><button class="arrow" id="next" aria-label="Next setup">&#8594;</button></div></div>
+<div id="empty" hidden><h2>No matching setups</h2><p>Try --plan report to inspect excluded setups, or check the input and filters.</p></div>
+<div id="body">
+<div class="grid">
+<article>
+<div class="flex"><div class="key"><span id="side"></span><span id="time"></span></div>
+<div class="clock"><button id="ny" aria-pressed="true">New York</button><button id="rw" aria-pressed="false">Kigali</button></div></div>
+<div class="legend" id="legend"><span><b style="color:#325f98"></b>Entry reference</span><span><b style="color:#ae4035"></b>Stop</span><span><b style="color:#087764"></b>Take profit</span></div>
+<div id="plot"><svg id="chart" role="img" aria-label="Closed candles through confirmation and hypothetical price levels"></svg></div>
+<div id="ohlc"></div>
+<p id="hint"></p>
+</article>
+<aside>
+<div class="flex"><span class="caps" id="title">Position size</span><span id="basis" class="small"></span></div>
+<div id="size"></div><p id="budget" class="small"></p>
+<div id="rejected" hidden></div>
+<div id="approved">
+<div id="metrics">
+<div class="metric"><span>Entry reference</span><strong id="entry"></strong></div>
+<div class="metric"><span>Stop price</span><strong id="stop"></strong></div>
+<div class="metric"><span>Modeled risk</span><strong id="risk"></strong></div>
+<div class="metric"><span>All targets reached</span><strong id="ratio"></strong></div>
+</div>
+<table><thead><tr><th>Exit</th><th>Price</th><th>Lots</th><th>Net gain</th></tr></thead><tbody id="legs"></tbody></table>
+<p id="note"></p>
+</div>
+</aside>
+</div>
+<section id="outcomes">
+<div class="flex"><h2>What if price reverses?</h2><div class="choices" id="choices"></div></div>
+<div id="result" aria-live="polite">
+<div><span class="small">Gains from exits</span><strong id="gains"></strong></div>
+<div><span class="small">Loss on remainder</span><strong id="remainder"></strong></div>
+<div id="total"><span class="small">Net result after costs</span><strong id="net"></strong></div>
+</div>
+<p id="path"></p>
+</section>
+<details id="inputs"><summary>How the size and risk were calculated</summary><p id="math"></p><p class="small" id="settings"></p></details>
+</div>
+<footer>Offline illustration only. The chart stops at setup confirmation. Scenarios assume fills at the stated prices and a fixed cost per lot. Gaps, changing tick values or execution costs can increase losses. There is no live connection or performance record.</footer>
+</main>
+<script id="data" type="application/json">{"cases":[{"row":{"symbol":"DEMO","minutes":1,"bias":"both","factor":"1.5","aligned_only":false,"ob_mode":"report","direction":"bullish","sweep_close_ny":"2026-07-14T09:31:00-04:00","swept_level":"20005","internal_swing":"20025","mss_close_ny":"2026-07-14T09:33:00-04:00","mss_price":"20030","fvg_close_ny":"2026-07-14T09:34:00-04:00","ready_ny":"2026-07-14T09:34:00-04:00","gap_low":"20010","gap_high":"20020","gap_midpoint":"20015","leg_low":"20000","leg_high":"20040","equilibrium":"20020","gap_zone":"discount","opposing_15m_at_sweep":"20060","retest_close_ny":"2026-07-14T09:35:00-04:00","retest_close_kigali":"2026-07-14T15:35:00+02:00","ob_status":"retested","ob_start_ny":"2026-07-14T09:26:00-04:00","ob_last_open_ny":"2026-07-14T09:30:00-04:00","ob_candles":5,"ob_open":"20024","ob_low":"20000","ob_high":"20024","ob_open_in_fvg":false,"ob_confirmed_close_ny":"2026-07-14T09:34:00-04:00","ob_retest_close_ny":"2026-07-14T09:35:00-04:00","candidate_close_ny":"2026-07-14T09:35:00-04:00","candidate_close_kigali":"2026-07-14T15:35:00+02:00","eq_kind":"EQL","eq_status":"swept","eq_confirmed_ny":"2026-07-14T09:24:00-04:00","eq_low":"20005","eq_high":"20005.25","eq_tests":2,"equal_mode":"report","tolerance":"0.50","min_bars":3,"min_pullback":"1.00","pool_lookback":60,"dol_mode":"report","dol_coverage":"strict","dol_range_ny":"08:30-09:30","dol_close":"20024","dol_count":3,"dol_source":"EQH","dol_level":"20046","dol_distance":"22","dol_next_source":"Session H + 15m H","dol_next_level":"20060","dol_next_distance":"36","dol_audit":"[{\"source\":\"PDH\",\"price\":\"20082\",\"inner\":null,\"state\":\"eligible\",\"opens_ny\":[\"2026-07-13T10:41:00-04:00\"],\"opens_kigali\":[\"2026-07-13T16:41:00+02:00\"],\"known_ny\":\"2026-07-13T16:00:00-04:00\",\"known_kigali\":\"2026-07-13T22:00:00+02:00\",\"contact_ny\":null,\"contact_kigali\":null,\"partial\":false,\"rank\":3},{\"source\":\"Session H\",\"price\":\"20060\",\"inner\":null,\"state\":\"eligible\",\"opens_ny\":[\"2026-07-14T08:48:00-04:00\"],\"opens_kigali\":[\"2026-07-14T14:48:00+02:00\"],\"known_ny\":\"2026-07-14T09:30:00-04:00\",\"known_kigali\":\"2026-07-14T15:30:00+02:00\",\"contact_ny\":null,\"contact_kigali\":null,\"partial\":false,\"rank\":2},{\"source\":\"15m H\",\"price\":\"20060\",\"inner\":null,\"state\":\"eligible\",\"opens_ny\":[\"2026-07-14T08:45:00-04:00\"],\"opens_kigali\":[\"2026-07-14T14:45:00+02:00\"],\"known_ny\":\"2026-07-14T09:15:00-04:00\",\"known_kigali\":\"2026-07-14T15:15:00+02:00\",\"contact_ny\":null,\"contact_kigali\":null,\"partial\":false,\"rank\":2},{\"source\":\"EQH\",\"price\":\"20046\",\"inner\":\"20045.75\",\"state\":\"eligible\",\"opens_ny\":[\"2026-07-14T08:57:00-04:00\",\"2026-07-14T09:01:00-04:00\"],\"opens_kigali\":[\"2026-07-14T14:57:00+02:00\",\"2026-07-14T15:01:00+02:00\"],\"known_ny\":\"2026-07-14T09:03:00-04:00\",\"known_kigali\":\"2026-07-14T15:03:00+02:00\",\"contact_ny\":null,\"contact_kigali\":null,\"partial\":false,\"rank\":1}]","currency":"USD","equity":"10000","risk_percent":"0.50","tick_size":"0.25","tick_value_loss":"1.25","tick_value_profit":"1.25","volume_min":"0.01","volume_step":"0.01","volume_max":"5.00","round_trip_cost_per_lot":"2.50","buffer_ticks":2,"min_r":"1.00","exit_weights":"50/30/20","plan_mode":"report","entry_basis":"close","plan_status":"planned","plan_note":"Within modeled budget.","risk_budget":"50.00","entry_price":"20024","stop_anchor":"20000","stop_price":"19999.50","stop_ticks":"98","loss_per_lot":"125.00","plan_lots":"0.40","plan_risk":"50.0000","net_if_all":"65.8000","net_r":"1.316000","exit_count":3,"tp1_source":"EQH","tp1_price":"20046","tp1_lots":"0.20","tp1_net":"21.5000","tp1_r":"0.860000","tp2_source":"Session H + 15m H","tp2_price":"20060","tp2_lots":"0.12","tp2_net":"21.3000","tp2_r":"1.420000","tp3_source":"PDH","tp3_price":"20082","tp3_lots":"0.08","tp3_net":"23.0000","tp3_r":"2.300000","scenarios":"[{\"reached\":0,\"realized\":\"0\",\"remaining\":\"0.40\",\"stop_loss\":\"-50.0000\",\"net\":\"-50.0000\",\"r\":\"-1.000000\"},{\"reached\":1,\"realized\":\"21.5000\",\"remaining\":\"0.20\",\"stop_loss\":\"-25.0000\",\"net\":\"-3.5000\",\"r\":\"-0.070000\"},{\"reached\":2,\"realized\":\"42.8000\",\"remaining\":\"0.08\",\"stop_loss\":\"-10.0000\",\"net\":\"32.8000\",\"r\":\"0.656000\"},{\"reached\":3,\"realized\":\"65.8000\",\"remaining\":\"0.00\",\"stop_loss\":\"0\",\"net\":\"65.8000\",\"r\":\"1.316000\"}]"},"pos":{"sweep":12,"first":8,"fvg":15,"end":16,"mss":14,"ready":15,"last":12,"obTouch":16,"gapTouch":16},"bars":[{"t":["09:18","15:18"],"end":["09:19","15:19"],"p":["20031","20032","20025","20026"]},{"t":["09:19","15:19"],"end":["09:20","15:20"],"p":["20026","20027","20021","20022"]},{"t":["09:20","15:20"],"end":["09:21","15:21"],"p":["20022","20023","20016","20017"]},{"t":["09:21","15:21"],"end":["09:22","15:22"],"p":["20017","20018","20012","20013"]},{"t":["09:22","15:22"],"end":["09:23","15:23"],"p":["20013","20014","20005.25","20011"]},{"t":["09:23","15:23"],"end":["09:24","15:24"],"p":["20011","20016","20010","20015"]},{"t":["09:24","15:24"],"end":["09:25","15:25"],"p":["20015","20022","20014","20021"]},{"t":["09:25","15:25"],"end":["09:26","15:26"],"p":["20021","20025","20020","20024"]},{"t":["09:26","15:26"],"end":["09:27","15:27"],"p":["20024","20024","20018","20019"]},{"t":["09:27","15:27"],"end":["09:28","15:28"],"p":["20019","20020","20014","20015"]},{"t":["09:28","15:28"],"end":["09:29","15:29"],"p":["20015","20016","20011","20012"]},{"t":["09:29","15:29"],"end":["09:30","15:30"],"p":["20012","20013","20008","20009"]},{"t":["09:30","15:30"],"end":["09:31","15:31"],"p":["20009","20010","20000","20008"]},{"t":["09:31","15:31"],"end":["09:32","15:32"],"p":["20008","20010","20006","20009"]},{"t":["09:32","15:32"],"end":["09:33","15:33"],"p":["20009","20032","20007","20030"]},{"t":["09:33","15:33"],"end":["09:34","15:34"],"p":["20030","20040","20020","20026"]},{"t":["09:34","15:34"],"end":["09:35","15:35"],"p":["20026","20029","20015","20024"]}]},{"row":{"symbol":"DEMO","minutes":1,"bias":"both","factor":"1.5","aligned_only":false,"ob_mode":"report","direction":"bearish","sweep_close_ny":"2026-07-16T09:31:00-04:00","swept_level":"20050","internal_swing":"20030","mss_close_ny":"2026-07-16T09:33:00-04:00","mss_price":"20022","fvg_close_ny":"2026-07-16T09:34:00-04:00","ready_ny":"2026-07-16T09:34:00-04:00","gap_low":"20028","gap_high":"20040","gap_midpoint":"20034","leg_low":"20015","leg_high":"20055","equilibrium":"20035","gap_zone":"discount","opposing_15m_at_sweep":"19995","retest_close_ny":"2026-07-16T09:35:00-04:00","retest_close_kigali":"2026-07-16T15:35:00+02:00","ob_status":"retested","ob_start_ny":"2026-07-16T09:26:00-04:00","ob_last_open_ny":"2026-07-16T09:30:00-04:00","ob_candles":5,"ob_open":"20031","ob_low":"20031","ob_high":"20055","ob_open_in_fvg":true,"ob_confirmed_close_ny":"2026-07-16T09:34:00-04:00","ob_retest_close_ny":"2026-07-16T09:35:00-04:00","candidate_close_ny":"2026-07-16T09:35:00-04:00","candidate_close_kigali":"2026-07-16T15:35:00+02:00","eq_kind":"EQH","eq_status":"swept","eq_confirmed_ny":"2026-07-16T09:24:00-04:00","eq_low":"20049.50","eq_high":"20050","eq_tests":2,"equal_mode":"report","tolerance":"0.50","min_bars":3,"min_pullback":"1.00","pool_lookback":60,"dol_mode":"report","dol_coverage":"strict","dol_range_ny":"08:30-09:30","dol_close":"20026","dol_count":2,"dol_source":"Session L + 15m L","dol_level":"19995","dol_distance":"31","dol_next_source":"PDL","dol_next_level":"19978","dol_next_distance":"48","dol_audit":"[{\"source\":\"PDL\",\"price\":\"19978\",\"inner\":null,\"state\":\"eligible\",\"opens_ny\":[\"2026-07-15T13:27:00-04:00\"],\"opens_kigali\":[\"2026-07-15T19:27:00+02:00\"],\"known_ny\":\"2026-07-15T16:00:00-04:00\",\"known_kigali\":\"2026-07-15T22:00:00+02:00\",\"contact_ny\":null,\"contact_kigali\":null,\"partial\":false,\"rank\":2},{\"source\":\"Session L\",\"price\":\"19995\",\"inner\":null,\"state\":\"eligible\",\"opens_ny\":[\"2026-07-16T08:48:00-04:00\"],\"opens_kigali\":[\"2026-07-16T14:48:00+02:00\"],\"known_ny\":\"2026-07-16T09:30:00-04:00\",\"known_kigali\":\"2026-07-16T15:30:00+02:00\",\"contact_ny\":null,\"contact_kigali\":null,\"partial\":false,\"rank\":1},{\"source\":\"15m L\",\"price\":\"19995\",\"inner\":null,\"state\":\"eligible\",\"opens_ny\":[\"2026-07-16T08:45:00-04:00\"],\"opens_kigali\":[\"2026-07-16T14:45:00+02:00\"],\"known_ny\":\"2026-07-16T09:15:00-04:00\",\"known_kigali\":\"2026-07-16T15:15:00+02:00\",\"contact_ny\":null,\"contact_kigali\":null,\"partial\":false,\"rank\":1},{\"source\":\"EQL\",\"price\":\"20015\",\"inner\":\"20015.25\",\"state\":\"touched\",\"opens_ny\":[\"2026-07-16T08:57:00-04:00\",\"2026-07-16T09:01:00-04:00\"],\"opens_kigali\":[\"2026-07-16T14:57:00+02:00\",\"2026-07-16T15:01:00+02:00\"],\"known_ny\":\"2026-07-16T09:03:00-04:00\",\"known_kigali\":\"2026-07-16T15:03:00+02:00\",\"contact_ny\":\"2026-07-16T09:34:00-04:00\",\"contact_kigali\":\"2026-07-16T15:34:00+02:00\",\"partial\":false,\"rank\":null}]","currency":"USD","equity":"10000","risk_percent":"0.50","tick_size":"0.25","tick_value_loss":"1.25","tick_value_profit":"1.25","volume_min":"0.01","volume_step":"0.01","volume_max":"5.00","round_trip_cost_per_lot":"2.50","buffer_ticks":2,"min_r":"1.00","exit_weights":"50/30/20","plan_mode":"report","entry_basis":"close","plan_status":"planned","plan_note":"Later shares merged to fit available targets and volume rules.","risk_budget":"50.00","entry_price":"20026","stop_anchor":"20055","stop_price":"20055.50","stop_ticks":"118","loss_per_lot":"150.00","plan_lots":"0.33","plan_risk":"49.5000","net_if_all":"63.9250","net_r":"1.291414","exit_count":2,"tp1_source":"Session L + 15m L","tp1_price":"19995","tp1_lots":"0.17","tp1_net":"25.9250","tp1_r":"1.016667","tp2_source":"PDL","tp2_price":"19978","tp2_lots":"0.16","tp2_net":"38.0000","tp2_r":"1.583333","tp3_source":null,"tp3_price":null,"tp3_lots":null,"tp3_net":null,"tp3_r":null,"scenarios":"[{\"reached\":0,\"realized\":\"0\",\"remaining\":\"0.33\",\"stop_loss\":\"-49.5000\",\"net\":\"-49.5000\",\"r\":\"-1.000000\"},{\"reached\":1,\"realized\":\"25.9250\",\"remaining\":\"0.16\",\"stop_loss\":\"-24.0000\",\"net\":\"1.9250\",\"r\":\"0.038889\"},{\"reached\":2,\"realized\":\"63.9250\",\"remaining\":\"0.00\",\"stop_loss\":\"0\",\"net\":\"63.9250\",\"r\":\"1.291414\"}]"},"pos":{"sweep":12,"first":8,"fvg":15,"end":16,"mss":14,"ready":15,"last":12,"obTouch":16,"gapTouch":16},"bars":[{"t":["09:18","15:18"],"end":["09:19","15:19"],"p":["20024","20030","20023","20029"]},{"t":["09:19","15:19"],"end":["09:20","15:20"],"p":["20029","20034","20028","20033"]},{"t":["09:20","15:20"],"end":["09:21","15:21"],"p":["20033","20039","20032","20038"]},{"t":["09:21","15:21"],"end":["09:22","15:22"],"p":["20038","20043","20037","20042"]},{"t":["09:22","15:22"],"end":["09:23","15:23"],"p":["20042","20049.50","20041","20044"]},{"t":["09:23","15:23"],"end":["09:24","15:24"],"p":["20044","20045","20039","20040"]},{"t":["09:24","15:24"],"end":["09:25","15:25"],"p":["20040","20041","20033","20034"]},{"t":["09:25","15:25"],"end":["09:26","15:26"],"p":["20034","20035","20030","20031"]},{"t":["09:26","15:26"],"end":["09:27","15:27"],"p":["20031","20037","20031","20036"]},{"t":["09:27","15:27"],"end":["09:28","15:28"],"p":["20036","20041","20035","20040"]},{"t":["09:28","15:28"],"end":["09:29","15:29"],"p":["20040","20044","20039","20043"]},{"t":["09:29","15:29"],"end":["09:30","15:30"],"p":["20043","20047","20042","20046"]},{"t":["09:30","15:30"],"end":["09:31","15:31"],"p":["20046","20055","20040","20047"]},{"t":["09:31","15:31"],"end":["09:32","15:32"],"p":["20047","20049","20040","20047"]},{"t":["09:32","15:32"],"end":["09:33","15:33"],"p":["20047","20048","20019","20022"]},{"t":["09:33","15:33"],"end":["09:34","15:34"],"p":["20022","20028","20015","20026"]},{"t":["09:34","15:34"],"end":["09:35","15:35"],"p":["20026","20034","20022","20026"]}]},{"row":{"symbol":"DEMO","minutes":1,"bias":"both","factor":"1.5","aligned_only":false,"ob_mode":"report","direction":"bullish","sweep_close_ny":"2026-12-15T09:31:00-05:00","swept_level":"20005","internal_swing":"20025","mss_close_ny":"2026-12-15T09:33:00-05:00","mss_price":"20030","fvg_close_ny":"2026-12-15T09:34:00-05:00","ready_ny":"2026-12-15T09:34:00-05:00","gap_low":"20010","gap_high":"20020","gap_midpoint":"20015","leg_low":"20000","leg_high":"20060","equilibrium":"20030","gap_zone":"discount","opposing_15m_at_sweep":"20060","retest_close_ny":"2026-12-15T09:35:00-05:00","retest_close_kigali":"2026-12-15T16:35:00+02:00","ob_status":"retested","ob_start_ny":"2026-12-15T09:26:00-05:00","ob_last_open_ny":"2026-12-15T09:30:00-05:00","ob_candles":5,"ob_open":"20024","ob_low":"20000","ob_high":"20024","ob_open_in_fvg":false,"ob_confirmed_close_ny":"2026-12-15T09:34:00-05:00","ob_retest_close_ny":"2026-12-15T09:35:00-05:00","candidate_close_ny":"2026-12-15T09:35:00-05:00","candidate_close_kigali":"2026-12-15T16:35:00+02:00","eq_kind":"EQL","eq_status":"swept","eq_confirmed_ny":"2026-12-15T09:24:00-05:00","eq_low":"20005","eq_high":"20005.25","eq_tests":2,"equal_mode":"report","tolerance":"0.50","min_bars":3,"min_pullback":"1.00","pool_lookback":60,"dol_mode":"report","dol_coverage":"strict","dol_range_ny":"08:30-09:30","dol_close":"20024","dol_count":1,"dol_source":"PDH","dol_level":"20082","dol_distance":"58","dol_next_source":null,"dol_next_level":null,"dol_next_distance":null,"dol_audit":"[{\"source\":\"PDH\",\"price\":\"20082\",\"inner\":null,\"state\":\"eligible\",\"opens_ny\":[\"2026-12-14T10:41:00-05:00\"],\"opens_kigali\":[\"2026-12-14T17:41:00+02:00\"],\"known_ny\":\"2026-12-14T16:00:00-05:00\",\"known_kigali\":\"2026-12-14T23:00:00+02:00\",\"contact_ny\":null,\"contact_kigali\":null,\"partial\":false,\"rank\":1},{\"source\":\"Session H\",\"price\":\"20060\",\"inner\":null,\"state\":\"touched\",\"opens_ny\":[\"2026-12-15T08:48:00-05:00\"],\"opens_kigali\":[\"2026-12-15T15:48:00+02:00\"],\"known_ny\":\"2026-12-15T09:30:00-05:00\",\"known_kigali\":\"2026-12-15T16:30:00+02:00\",\"contact_ny\":\"2026-12-15T09:34:00-05:00\",\"contact_kigali\":\"2026-12-15T16:34:00+02:00\",\"partial\":false,\"rank\":null},{\"source\":\"15m H\",\"price\":\"20060\",\"inner\":null,\"state\":\"touched\",\"opens_ny\":[\"2026-12-15T08:45:00-05:00\"],\"opens_kigali\":[\"2026-12-15T15:45:00+02:00\"],\"known_ny\":\"2026-12-15T09:15:00-05:00\",\"known_kigali\":\"2026-12-15T16:15:00+02:00\",\"contact_ny\":\"2026-12-15T09:34:00-05:00\",\"contact_kigali\":\"2026-12-15T16:34:00+02:00\",\"partial\":false,\"rank\":null},{\"source\":\"EQH\",\"price\":null,\"inner\":null,\"state\":\"absent\",\"opens_ny\":[],\"opens_kigali\":[],\"known_ny\":null,\"known_kigali\":null,\"contact_ny\":null,\"contact_kigali\":null,\"partial\":false,\"rank\":null}]","currency":"USD","equity":"10000","risk_percent":"0.50","tick_size":"0.25","tick_value_loss":"1.25","tick_value_profit":"1.25","volume_min":"0.01","volume_step":"0.01","volume_max":"5.00","round_trip_cost_per_lot":"2.50","buffer_ticks":2,"min_r":"1.00","exit_weights":"50/30/20","plan_mode":"report","entry_basis":"close","plan_status":"planned","plan_note":"Later shares merged to fit available targets and volume rules.","risk_budget":"50.00","entry_price":"20024","stop_anchor":"20000","stop_price":"19999.50","stop_ticks":"98","loss_per_lot":"125.00","plan_lots":"0.40","plan_risk":"50.0000","net_if_all":"115.0000","net_r":"2.300000","exit_count":1,"tp1_source":"PDH","tp1_price":"20082","tp1_lots":"0.40","tp1_net":"115.0000","tp1_r":"2.300000","tp2_source":null,"tp2_price":null,"tp2_lots":null,"tp2_net":null,"tp2_r":null,"tp3_source":null,"tp3_price":null,"tp3_lots":null,"tp3_net":null,"tp3_r":null,"scenarios":"[{\"reached\":0,\"realized\":\"0\",\"remaining\":\"0.40\",\"stop_loss\":\"-50.0000\",\"net\":\"-50.0000\",\"r\":\"-1.000000\"},{\"reached\":1,\"realized\":\"115.0000\",\"remaining\":\"0.00\",\"stop_loss\":\"0\",\"net\":\"115.0000\",\"r\":\"2.300000\"}]"},"pos":{"sweep":12,"first":8,"fvg":15,"end":16,"mss":14,"ready":15,"last":12,"obTouch":16,"gapTouch":16},"bars":[{"t":["09:18","16:18"],"end":["09:19","16:19"],"p":["20031","20032","20025","20026"]},{"t":["09:19","16:19"],"end":["09:20","16:20"],"p":["20026","20027","20021","20022"]},{"t":["09:20","16:20"],"end":["09:21","16:21"],"p":["20022","20023","20016","20017"]},{"t":["09:21","16:21"],"end":["09:22","16:22"],"p":["20017","20018","20012","20013"]},{"t":["09:22","16:22"],"end":["09:23","16:23"],"p":["20013","20014","20005.25","20011"]},{"t":["09:23","16:23"],"end":["09:24","16:24"],"p":["20011","20016","20010","20015"]},{"t":["09:24","16:24"],"end":["09:25","16:25"],"p":["20015","20022","20014","20021"]},{"t":["09:25","16:25"],"end":["09:26","16:26"],"p":["20021","20025","20020","20024"]},{"t":["09:26","16:26"],"end":["09:27","16:27"],"p":["20024","20024","20018","20019"]},{"t":["09:27","16:27"],"end":["09:28","16:28"],"p":["20019","20020","20014","20015"]},{"t":["09:28","16:28"],"end":["09:29","16:29"],"p":["20015","20016","20011","20012"]},{"t":["09:29","16:29"],"end":["09:30","16:30"],"p":["20012","20013","20008","20009"]},{"t":["09:30","16:30"],"end":["09:31","16:31"],"p":["20009","20010","20000","20008"]},{"t":["09:31","16:31"],"end":["09:32","16:32"],"p":["20008","20010","20006","20009"]},{"t":["09:32","16:32"],"end":["09:33","16:33"],"p":["20009","20032","20007","20030"]},{"t":["09:33","16:33"],"end":["09:34","16:34"],"p":["20030","20060","20020","20026"]},{"t":["09:34","16:34"],"end":["09:35","16:35"],"p":["20026","20029","20015","20024"]}]},{"row":{"symbol":"DEMO","minutes":1,"bias":"both","factor":"1.5","aligned_only":false,"ob_mode":"report","direction":"bearish","sweep_close_ny":"2026-12-17T09:31:00-05:00","swept_level":"20050","internal_swing":"20030","mss_close_ny":"2026-12-17T09:33:00-05:00","mss_price":"20022","fvg_close_ny":"2026-12-17T09:34:00-05:00","ready_ny":"2026-12-17T09:34:00-05:00","gap_low":"20028","gap_high":"20040","gap_midpoint":"20034","leg_low":"19993","leg_high":"20055","equilibrium":"20024","gap_zone":"premium","opposing_15m_at_sweep":"19995","retest_close_ny":"2026-12-17T09:35:00-05:00","retest_close_kigali":"2026-12-17T16:35:00+02:00","ob_status":"retested","ob_start_ny":"2026-12-17T09:26:00-05:00","ob_last_open_ny":"2026-12-17T09:30:00-05:00","ob_candles":5,"ob_open":"20031","ob_low":"20031","ob_high":"20055","ob_open_in_fvg":true,"ob_confirmed_close_ny":"2026-12-17T09:34:00-05:00","ob_retest_close_ny":"2026-12-17T09:35:00-05:00","candidate_close_ny":"2026-12-17T09:35:00-05:00","candidate_close_kigali":"2026-12-17T16:35:00+02:00","eq_kind":"EQH","eq_status":"swept","eq_confirmed_ny":"2026-12-17T09:24:00-05:00","eq_low":"20049.50","eq_high":"20050","eq_tests":2,"equal_mode":"report","tolerance":"0.50","min_bars":3,"min_pullback":"1.00","pool_lookback":60,"dol_mode":"report","dol_coverage":"strict","dol_range_ny":"08:30-09:30","dol_close":"20026","dol_count":0,"dol_source":null,"dol_level":null,"dol_distance":null,"dol_next_source":null,"dol_next_level":null,"dol_next_distance":null,"dol_audit":"[{\"source\":\"PDL\",\"price\":null,\"inner\":null,\"state\":\"incomplete_range\",\"opens_ny\":[],\"opens_kigali\":[],\"known_ny\":null,\"known_kigali\":null,\"contact_ny\":null,\"contact_kigali\":null,\"partial\":false,\"rank\":null},{\"source\":\"Session L\",\"price\":\"19995\",\"inner\":null,\"state\":\"touched\",\"opens_ny\":[\"2026-12-17T08:48:00-05:00\"],\"opens_kigali\":[\"2026-12-17T15:48:00+02:00\"],\"known_ny\":\"2026-12-17T09:30:00-05:00\",\"known_kigali\":\"2026-12-17T16:30:00+02:00\",\"contact_ny\":\"2026-12-17T09:34:00-05:00\",\"contact_kigali\":\"2026-12-17T16:34:00+02:00\",\"partial\":false,\"rank\":null},{\"source\":\"15m L\",\"price\":\"19995\",\"inner\":null,\"state\":\"touched\",\"opens_ny\":[\"2026-12-17T08:45:00-05:00\"],\"opens_kigali\":[\"2026-12-17T15:45:00+02:00\"],\"known_ny\":\"2026-12-17T09:15:00-05:00\",\"known_kigali\":\"2026-12-17T16:15:00+02:00\",\"contact_ny\":\"2026-12-17T09:34:00-05:00\",\"contact_kigali\":\"2026-12-17T16:34:00+02:00\",\"partial\":false,\"rank\":null},{\"source\":\"EQL\",\"price\":null,\"inner\":null,\"state\":\"absent\",\"opens_ny\":[],\"opens_kigali\":[],\"known_ny\":null,\"known_kigali\":null,\"contact_ny\":null,\"contact_kigali\":null,\"partial\":false,\"rank\":null}]","currency":"USD","equity":"10000","risk_percent":"0.50","tick_size":"0.25","tick_value_loss":"1.25","tick_value_profit":"1.25","volume_min":"0.01","volume_step":"0.01","volume_max":"5.00","round_trip_cost_per_lot":"2.50","buffer_ticks":2,"min_r":"1.00","exit_weights":"50/30/20","plan_mode":"report","entry_basis":"close","plan_status":"no_target","plan_note":"No untouched target with complete evidence.","risk_budget":"50.00","entry_price":"20026","stop_anchor":"20055","stop_price":"20055.50","stop_ticks":"118","loss_per_lot":"150.00","plan_lots":"0","plan_risk":"0","net_if_all":null,"net_r":null,"exit_count":0,"tp1_source":null,"tp1_price":null,"tp1_lots":null,"tp1_net":null,"tp1_r":null,"tp2_source":null,"tp2_price":null,"tp2_lots":null,"tp2_net":null,"tp2_r":null,"tp3_source":null,"tp3_price":null,"tp3_lots":null,"tp3_net":null,"tp3_r":null,"scenarios":"[]"},"pos":{"sweep":12,"first":8,"fvg":15,"end":16,"mss":14,"ready":15,"last":12,"obTouch":16,"gapTouch":16},"bars":[{"t":["09:18","16:18"],"end":["09:19","16:19"],"p":["20024","20030","20023","20029"]},{"t":["09:19","16:19"],"end":["09:20","16:20"],"p":["20029","20034","20028","20033"]},{"t":["09:20","16:20"],"end":["09:21","16:21"],"p":["20033","20039","20032","20038"]},{"t":["09:21","16:21"],"end":["09:22","16:22"],"p":["20038","20043","20037","20042"]},{"t":["09:22","16:22"],"end":["09:23","16:23"],"p":["20042","20049.50","20041","20044"]},{"t":["09:23","16:23"],"end":["09:24","16:24"],"p":["20044","20045","20039","20040"]},{"t":["09:24","16:24"],"end":["09:25","16:25"],"p":["20040","20041","20033","20034"]},{"t":["09:25","16:25"],"end":["09:26","16:26"],"p":["20034","20035","20030","20031"]},{"t":["09:26","16:26"],"end":["09:27","16:27"],"p":["20031","20037","20031","20036"]},{"t":["09:27","16:27"],"end":["09:28","16:28"],"p":["20036","20041","20035","20040"]},{"t":["09:28","16:28"],"end":["09:29","16:29"],"p":["20040","20044","20039","20043"]},{"t":["09:29","16:29"],"end":["09:30","16:30"],"p":["20043","20047","20042","20046"]},{"t":["09:30","16:30"],"end":["09:31","16:31"],"p":["20046","20055","20040","20047"]},{"t":["09:31","16:31"],"end":["09:32","16:32"],"p":["20047","20049","20040","20047"]},{"t":["09:32","16:32"],"end":["09:33","16:33"],"p":["20047","20048","20019","20022"]},{"t":["09:33","16:33"],"end":["09:34","16:34"],"p":["20022","20028","19993","20026"]},{"t":["09:34","16:34"],"end":["09:35","16:35"],"p":["20026","20034","20022","20026"]}]}],"symbol":"DEMO","minutes":1,"mode":"plan","demo":true}</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),text=(id,v)=>$(id).textContent=v;
+const data=JSON.parse($('data').textContent),cases=data.cases,chart=$('chart');
+const fmt=(x,min=0,max=10)=>Number(x).toLocaleString('en-US',{minimumFractionDigits:min,maximumFractionDigits:max});
+const money=x=>fmt(x,2,8),rFmt=x=>fmt(x,0,6)+'R';
+const make=(tag,parent,v)=>{const e=document.createElement(tag);if(v!=null)e.textContent=v;parent.appendChild(e);return e};
+const press=(e,v)=>e.setAttribute('aria-pressed',String(v));
+const ready=r=>r.plan_status==='planned';
+let current=0,zone=0,paths=[];
+text('info',(data.demo?'Fictional examples':'Historical setups')+'  /  '+cases.filter(c=>ready(c.row)).length+' of '+cases.length+' planned');
+function svg(tag,attrs,v){
+ const e=document.createElementNS('http://www.w3.org/2000/svg',tag);
+ for(const [k,val] of Object.entries(attrs))e.setAttribute(k,val);
+ if(v!=null)e.textContent=v;
+ chart.appendChild(e);return e;
+}
+function draw(){
+ if(!cases.length)return;
+ const {bars,row:r,pos:p}=cases[current],active=ready(r),up=r.direction==='bullish';
+ const levels=active?[['Entry',r.entry_price,'#325f98'],['Stop',r.stop_price,'#aa3d33']]:[];
+ for(let n=1;n<=r.exit_count;n++)levels.push(['TP'+n,r['tp'+n+'_price'],'#087764']);
+ const prices=bars.flatMap(b=>b.p.map(Number)).concat(levels.map(l=>+l[1]));
+ const high=Math.max(...prices),low=Math.min(...prices),span=high-low||1;
+ const width=Math.max(326,$('plot').clientWidth,bars.length*13+146),height=Math.min(425,Math.max(318,Math.round(window.innerHeight*.45)));
+ const right=width-(active?125:78),dx=(right-15)/bars.length,bw=Math.min(19,dx*.56);
+ const x=i=>8+(i+.5)*dx,y=n=>26+(high-Number(n))/span*(height-79);
+ chart.replaceChildren();chart.setAttribute('width',width);chart.setAttribute('height',height);chart.setAttribute('viewBox',[0,0,width,height].join(' '));
+ const line=(x1,y1,x2,y2,stroke,sw=1,dash='')=>svg('line',{x1,y1,x2,y2,stroke,'stroke-width':sw,'stroke-dasharray':dash});
+ const label=(x,y,s,fill='#546b78',anchor='start')=>svg('text',{x,y,fill,'font-size':11,'text-anchor':anchor},s);
+ if(active){
+   const entry=y(r.entry_price);
+   for(const [v,fill] of [[r.stop_price,'#fff1ef'],[r['tp'+r.exit_count+'_price'],'#e8f6f0']]){
+     const edge=y(v);svg('rect',{x:x(p.sweep),y:Math.min(edge,entry),width:right-x(p.sweep),height:Math.abs(edge-entry),fill});
+   }
+ }
+ for(let i=0;i<=4;i++){
+   const v=low+span*i/4;line(6,y(v),right,y(v),'#dce6eb');
+   if(!active)label(right+7,y(v)+4,fmt(v));
+ }
+ const spacing=Math.max(1,Math.ceil(53/dx));
+ bars.forEach((bar,i)=>{
+   const [o,h,l,c]=bar.p.map(Number),color=c>=o?'#0e8072':'#c65348';
+   line(x(i),y(h),x(i),y(l),color,1.7);
+   svg('rect',{x:x(i)-bw/2,y:Math.min(y(o),y(c)),width:bw,height:Math.max(1.5,Math.abs(y(o)-y(c))),fill:color,rx:1});
+   if((p.end-i)%spacing===0&&x(i)>19)label(x(i),height-14,bar.t[zone],'#546b78','middle');
+ });
+ const tags=levels.map(([name,price,color])=>({name,price,color,yy:y(price)})).sort((a,b)=>a.yy-b.yy);
+ let last=0;
+ for(const t of tags){t.position=Math.max(t.yy,last+26);last=t.position}
+ last=height-15;
+ for(let i=tags.length-1;i>=0;i--){const t=tags[i];t.position=Math.min(t.position,last-26);last=t.position}
+ for(const t of tags){
+   line(6,t.yy,right,t.yy,t.color,1.3,'5 4');line(right,t.yy,right+10,t.position,t.color,1.5);
+   svg('rect',{x:right+10,y:t.position-11,width:114,height:22,fill:t.color,rx:5});
+   label(right+17,t.position+4,t.name,'white');label(width-8,t.position+4,fmt(t.price),'white','end');
+ }
+ const anchor=bars.findIndex((b,i)=>i>=p.sweep&&+b.p[up?2:1]===+r.stop_anchor);
+ if(anchor>=0)svg('circle',{cx:x(anchor),cy:y(r.stop_anchor),r:3.8,stroke:'#832e2b',fill:'#fff','stroke-width':2});
+ const cursor=svg('line',{y1:10,y2:height-32,stroke:'#547886','stroke-dasharray':'3 4',visibility:'hidden'});
+ function read(i){const b=bars[i],a=b.p.map(v=>fmt(v));text('ohlc',b.t[zone]+'   O '+a[0]+'   H '+a[1]+'   L '+a[2]+'   C '+a[3])}
+ chart.onpointermove=e=>{
+   const i=Math.min(p.end,Math.max(0,Math.floor((e.clientX-chart.getBoundingClientRect().left-8)/dx)));
+   cursor.setAttribute('visibility','visible');cursor.setAttribute('x1',x(i));cursor.setAttribute('x2',x(i));read(i);
+ };
+ chart.onpointerleave=()=>{cursor.setAttribute('visibility','hidden');read(p.end)};
+ read(p.end);$('plot').scrollLeft=width;
+}
+function scenario(k){
+ const v=paths[k],r=cases[current].row;
+ for(const b of $('choices').children)press(b,+b.value===k);
+ text('gains',money(v.realized));text('remainder',money(v.stop_loss));
+ text('net',(Number(v.net)>0?'+':'')+money(v.net)+' '+r.currency+'  /  '+rFmt(v.r));
+ $('total').className=+v.net>0?'win':+v.net<0?'loss':'';
+ const n=Number(v.remaining);
+ text('path',n===0?'All planned exits fill. No volume remains at the stop.':(k===0?'No target fills. ':('After TP'+k+', '))+fmt(n)+(n===1?' lot closes':' lots close')+' at the original stop of '+fmt(r.stop_price)+'. The stop stays fixed.');
+}
+function clock(n){
+ zone=n;press($('ny'),!n);press($('rw'),!!n);
+ const c=cases[current];text('time',c.bars[c.pos.end].end[zone]+' close · '+(zone?'Kigali':'New York'));draw();
+}
+function select(i){
+ current=i;
+ const r=cases[i].row,ok=ready(r),up=r.direction==='bullish',breaker='breaker_low' in r;
+ $('cases').selectedIndex=i;$('prev').disabled=i===0;$('next').disabled=i===cases.length-1;
+ text('sub',data.symbol+'   /   '+data.minutes+' min   /   '+(breaker?'Breaker block':'2022 model')+'   /   '+r.currency+' account');
+ text('side',up?'Bullish':'Bearish');$('side').className=up?'':'short';
+ text('title',ok?'Position size':'No plan');text('basis',r.entry_basis==='close'?'Close reference':breaker?'Breaker midpoint':'FVG midpoint');
+ text('size',ok?fmt(r.plan_lots,2)+' lots':'Setup excluded');
+ text('budget',money(r.risk_budget)+' '+r.currency+' budget   ·   '+fmt(r.risk_percent)+'% of '+money(r.equity));
+ $('legend').hidden=$('approved').hidden=$('outcomes').hidden=!ok;$('rejected').hidden=ok;
+ text('rejected',ok?'':r.plan_note);
+ text('hint','The circle marks the '+(up?'lowest low':'highest high')+' from the sweep through confirmation at '+fmt(r.stop_anchor)+'. '+(ok?'The stop sits '+r.buffer_ticks+' ticks beyond it. ':'')+(r.entry_basis==='midpoint'?'A future retracement is hypothetical.':'The closing price is an entry reference. No fill is assumed.'));
+ $('legs').replaceChildren();$('choices').replaceChildren();
+ paths=JSON.parse(r.scenarios);
+ if(ok){
+   text('entry',fmt(r.entry_price));text('stop',fmt(r.stop_price));text('risk',money(r.plan_risk)+' '+r.currency);text('ratio',rFmt(r.net_r));text('note',r.plan_note);
+   for(let j=1;j<=r.exit_count;j++){
+     const t='tp'+j+'_',row=make('tr',$('legs')),td=make('td',row,'TP'+j);
+     make('small',td,r[t+'source']);make('td',row,fmt(r[t+'price']));make('td',row,fmt(r[t+'lots'],2));make('td',row,money(r[t+'net']));
+   }
+   paths.forEach((v,k)=>{
+     const b=make('button',$('choices'),k===0?'Stop first':k===r.exit_count?'All targets':'TP'+k+' then stop');
+     b.value=k;b.onclick=()=>scenario(k);
+   });
+   scenario(r.exit_count>1?1:r.exit_count);
+ }
+ const cost=money(r.round_trip_cost_per_lot);
+ text('math',r.loss_per_lot==null?r.plan_note:fmt(r.stop_ticks)+' ticks × '+money(r.tick_value_loss)+' per tick + '+cost+' in costs = '+money(r.loss_per_lot)+' '+r.currency+' of modeled loss per lot. '+(ok?'Size is rounded down to a permitted volume. One R equals '+money(r.plan_risk)+' '+r.currency+' of planned risk.':r.plan_note));
+ text('settings','Tick size '+fmt(r.tick_size)+'  ·  Profit per tick per lot '+money(r.tick_value_profit)+'  ·  Lot limits '+fmt(r.volume_min)+' to '+fmt(r.volume_max)+'  ·  Step '+fmt(r.volume_step)+'  ·  Intended split '+r.exit_weights+'  ·  Minimum combined reward '+rFmt(r.min_r)+'. Each setup uses the same equity independently.');
+ clock(zone);
+}
+if(!cases.length){$('nav').hidden=$('body').hidden=true;$('empty').hidden=false}
+else{
+ cases.forEach(({row:r},i)=>$('cases').add(new Option((i+1)+'  /  '+r.candidate_close_ny.slice(0,10)+'   ·   '+r.candidate_close_ny.slice(11,16)+' NY   ·   '+r.direction,i)));
+ $('prev').onclick=()=>select(current-1);$('next').onclick=()=>select(current+1);
+ $('cases').onchange=e=>select(e.target.selectedIndex);
+ $('ny').onclick=()=>clock(0);$('rw').onclick=()=>clock(1);
+ select(0);window.addEventListener('resize',draw);
+}
+</script>
+</body>
+</html>

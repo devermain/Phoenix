@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Order block review · ICT 2022</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#182f3c;--muted:#536977;--line:#d5e0e3;--gold:#ae6210;--blue:#335fc4;--teal:#087667}
+body{background:#f3f6f7;color:var(--ink);font:15px/1.45 "Segoe UI",Arial,sans-serif;margin:0;font-variant-numeric:tabular-nums}
+main{max-width:1320px;margin:auto;padding:24px 34px}
+header,.tools,.row,.legend,.nav,.zone,.controls{display:flex;align-items:center;gap:10px}
+header,.tools,.row{justify-content:space-between;flex-wrap:wrap}
+header{padding-bottom:18px;border-bottom:1px solid #cad8df}
+.brand,.label,.tag{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;font-weight:750}
+.brand{color:var(--teal);display:flex;align-items:center;gap:10px}
+.brand svg{height:22px;width:25px}
+.label,#info,footer,.hint{color:var(--muted)}
+#info,footer,.hint,.legend{font-size:13px}
+h1{font-size:clamp(25px,3vw,34px);letter-spacing:-1.1px;margin:0;line-height:1.16}
+.tools{margin:23px 0 20px}
+select,button{color:var(--ink);background:white;border:1px solid #cbd8dd;padding:10px 14px;border-radius:7px;font:600 14px "Segoe UI",sans-serif;cursor:pointer}
+select{max-width:100%;padding-right:18px}button:hover:not(:disabled){background:#edf4f4}
+button:disabled{opacity:.4;cursor:auto}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #28a692;outline-offset:2px}
+.nav{gap:6px;max-width:100%}.nav button,.controls button{padding:7px 12px;font-size:18px}
+.zone{gap:0}.zone button{font-size:12px;padding:6px 10px;border-radius:0}
+.zone button:first-child{border-radius:6px 0 0 6px}
+.zone button:last-child{border-radius:0 6px 6px 0;border-left:0}
+.zone button[aria-pressed=true]{color:white;background:#193e4a;border-color:#193e4a}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 298px;gap:16px;align-items:stretch}
+.panel{background:white;border:1px solid var(--line);border-radius:13px;padding:20px;min-width:0}
+#instrument{font-weight:700;font-size:16px;overflow-wrap:anywhere}
+.legend{flex-wrap:wrap;gap:9px 18px;margin:18px 0 5px}.legend i{display:inline-block;vertical-align:middle;width:16px;margin:0 6px 2px 0}
+.gold{border-top:3px dashed var(--gold)}.blue{height:11px;background:#d7e5ff;border:1px solid #7a9fe8}.dash{border-top:2px dashed #778893}
+#chart{display:block;width:100%;height:clamp(290px,41vh,435px);touch-action:pan-y}
+#prices{font:12px/1.6 Consolas,monospace;color:#46616e;min-height:24px;white-space:pre-wrap}
+.controls{margin-top:15px;padding-top:15px;border-top:1px solid var(--line)}
+input{accent-color:var(--teal);min-width:40px;flex:1}
+#time{font-size:13px;min-width:102px;text-align:right;font-weight:600}
+#note{font-size:14px;min-height:41px;margin:11px 0 0}
+.tag{color:var(--teal);letter-spacing:1px}
+h2{font-size:21px;line-height:1.25;letter-spacing:-.45px;margin:7px 0 14px}
+.steps{display:grid;gap:5px;margin-top:9px}
+.steps button{display:grid;grid-template-columns:1fr auto;text-align:left;gap:7px;align-items:center;border:1px solid transparent;padding:10px 8px;font-size:13px;color:#425c6b}
+.steps button[aria-pressed=true]{background:#e5f4f0;color:#0b6659;border-color:#c7e6dc}
+.steps span:last-child{font-size:12px;font-weight:500}
+hr{border:0;border-top:1px solid var(--line);margin:19px 0}
+dl{margin:7px 0}dl div{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;flex-wrap:wrap;gap:4px}
+dt{color:var(--muted)}dd{font-weight:650;margin:0}#opening{color:var(--gold)}#gap{color:var(--blue)}
+#explain{margin:11px 0 0;background:#f5f7fa;border-radius:8px;padding:12px;font-size:13px;line-height:1.55}
+footer{margin:17px 0 0}.empty{padding:50px 22px}
+[hidden]{display:none!important}
+@media(max-width:900px){main{padding:16px}.grid{grid-template-columns:1fr}.tools{margin:18px 0}.panel{padding:16px}.steps{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){main{padding:10px}.nav{width:100%}select{flex:1;min-width:40px;font-size:12px}.panel{padding:12px}.steps{grid-template-columns:1fr}#time{min-width:85px;font-size:12px}.legend{font-size:11px}.controls{gap:5px}.controls button{padding:6px 10px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand"><svg viewBox="0 0 26 22" aria-hidden="true" fill="currentColor"><path d="M4 5h2v17H4zM13 0h2v17h-2zM22 3h2v17h-2zM2 9h6v9H2zM11 3h6v9h-6zM20 8h6v8h-6z"/></svg>ICT &nbsp;/&nbsp; 2022 Mentorship</div>
+ <div id="info"></div>
+</header>
+<div class="tools"><h1>Order block review</h1>
+ <div class="nav" id="nav">
+  <button type="button" id="prev" aria-label="Previous candidate">&#8592;</button>
+  <select id="cases" aria-label="Select a candidate"></select>
+  <button type="button" id="next" aria-label="Next candidate">&#8594;</button>
+ </div>
+</div>
+<div id="empty" class="panel empty" hidden><h2>No candidates matched</h2>Check the session and timeframe, or run the scanner with <code>--trace</code> to review skipped sequences.</div>
+<div class="grid" id="grid">
+<section class="panel">
+ <div class="row"><div id="instrument"></div><div class="zone"><button id="ny" aria-pressed="true">New York</button><button id="rw" aria-pressed="false">Kigali</button></div></div>
+ <div class="legend"><span><i class="gold"></i>Block open</span><span><i class="blue"></i>Fair value gap</span><span><i class="dash"></i>Swept level</span></div>
+ <svg id="chart" role="img" aria-label="Closed candles through the selected time"></svg>
+ <div id="prices" aria-live="polite"></div>
+ <div class="controls">
+   <button id="back" aria-label="Previous candle">&#8249;</button><input type="range" id="slider" aria-label="Replay closed candles">
+   <button id="forward" aria-label="Next candle">&#8250;</button><span id="time"></span>
+ </div>
+ <p id="note"></p>
+</section>
+<aside class="panel">
+ <div class="tag" id="side"></div><h2 id="headline"></h2>
+ <div class="label">Jump to a close</div><div class="steps" id="steps"></div>
+ <hr>
+ <div class="label">Price levels</div>
+ <dl>
+ <div><dt>Swept level</dt><dd id="swept"></dd></div>
+ <div><dt>Internal swing</dt><dd id="swing"></dd></div>
+ <div><dt>Block open</dt><dd id="opening"></dd></div>
+ <div><dt>Gap range</dt><dd id="gap"></dd></div>
+ </dl>
+ <div id="explain"></div>
+</aside>
+</div>
+<footer>Historical review only. The chart uses candle open times. Events are timestamped at the close. Each example ends at the recorded candidate.</footer>
+</main>
+<script id="data" type="application/json">{"cases":[{"row":{"symbol":"DEMO","minutes":1,"bias":"both","factor":"1.5","aligned_only":false,"ob_mode":"report","direction":"bullish","sweep_close_ny":"2026-07-14T09:31:00-04:00","swept_level":"20005","internal_swing":"20025","mss_close_ny":"2026-07-14T09:33:00-04:00","mss_price":"20030","fvg_close_ny":"2026-07-14T09:34:00-04:00","ready_ny":"2026-07-14T09:34:00-04:00","gap_low":"20010","gap_high":"20020","gap_midpoint":"20015","leg_low":"20000","leg_high":"20040","equilibrium":"20020","gap_zone":"discount","opposing_15m_at_sweep":"20060","retest_close_ny":"2026-07-14T09:35:00-04:00","retest_close_kigali":"2026-07-14T15:35:00+02:00","ob_status":"retested","ob_start_ny":"2026-07-14T09:26:00-04:00","ob_last_open_ny":"2026-07-14T09:30:00-04:00","ob_candles":5,"ob_open":"20024","ob_low":"20000","ob_high":"20024","ob_open_in_fvg":false,"ob_confirmed_close_ny":"2026-07-14T09:34:00-04:00","ob_retest_close_ny":"2026-07-14T09:35:00-04:00","candidate_close_ny":"2026-07-14T09:35:00-04:00","candidate_close_kigali":"2026-07-14T15:35:00+02:00"},"pos":{"sweep":12,"mss":14,"ready":15,"first":8,"last":12,"fvg":15,"obTouch":16,"gapTouch":16,"end":16},"bars":[{"t":["09:18","15:18"],"end":["09:19","15:19"],"p":["20031","20032","20025","20026"]},{"t":["09:19","15:19"],"end":["09:20","15:20"],"p":["20026","20027","20021","20022"]},{"t":["09:20","15:20"],"end":["09:21","15:21"],"p":["20022","20023","20016","20017"]},{"t":["09:21","15:21"],"end":["09:22","15:22"],"p":["20017","20018","20012","20013"]},{"t":["09:22","15:22"],"end":["09:23","15:23"],"p":["20013","20014","20010","20011"]},{"t":["09:23","15:23"],"end":["09:24","15:24"],"p":["20011","20016","20010","20015"]},{"t":["09:24","15:24"],"end":["09:25","15:25"],"p":["20015","20022","20014","20021"]},{"t":["09:25","15:25"],"end":["09:26","15:26"],"p":["20021","20025","20020","20024"]},{"t":["09:26","15:26"],"end":["09:27","15:27"],"p":["20024","20024","20018","20019"]},{"t":["09:27","15:27"],"end":["09:28","15:28"],"p":["20019","20020","20014","20015"]},{"t":["09:28","15:28"],"end":["09:29","15:29"],"p":["20015","20016","20011","20012"]},{"t":["09:29","15:29"],"end":["09:30","15:30"],"p":["20012","20013","20008","20009"]},{"t":["09:30","15:30"],"end":["09:31","15:31"],"p":["20009","20010","20000","20008"]},{"t":["09:31","15:31"],"end":["09:32","15:32"],"p":["20008","20010","20006","20009"]},{"t":["09:32","15:32"],"end":["09:33","15:33"],"p":["20009","20032","20007","20030"]},{"t":["09:33","15:33"],"end":["09:34","15:34"],"p":["20030","20040","20020","20026"]},{"t":["09:34","15:34"],"end":["09:35","15:35"],"p":["20026","20029","20015","20024"]}]},{"row":{"symbol":"DEMO","minutes":1,"bias":"both","factor":"1.5","aligned_only":false,"ob_mode":"report","direction":"bearish","sweep_close_ny":"2026-12-14T09:31:00-05:00","swept_level":"20050","internal_swing":"20030","mss_close_ny":"2026-12-14T09:33:00-05:00","mss_price":"20022","fvg_close_ny":"2026-12-14T09:34:00-05:00","ready_ny":"2026-12-14T09:34:00-05:00","gap_low":"20028","gap_high":"20040","gap_midpoint":"20034","leg_low":"20015","leg_high":"20055","equilibrium":"20035","gap_zone":"discount","opposing_15m_at_sweep":"19995","retest_close_ny":"2026-12-14T09:35:00-05:00","retest_close_kigali":"2026-12-14T16:35:00+02:00","ob_status":"retested","ob_start_ny":"2026-12-14T09:26:00-05:00","ob_last_open_ny":"2026-12-14T09:30:00-05:00","ob_candles":5,"ob_open":"20031","ob_low":"20031","ob_high":"20055","ob_open_in_fvg":true,"ob_confirmed_close_ny":"2026-12-14T09:34:00-05:00","ob_retest_close_ny":"2026-12-14T09:35:00-05:00","candidate_close_ny":"2026-12-14T09:35:00-05:00","candidate_close_kigali":"2026-12-14T16:35:00+02:00"},"pos":{"sweep":12,"mss":14,"ready":15,"first":8,"last":12,"fvg":15,"obTouch":16,"gapTouch":16,"end":16},"bars":[{"t":["09:18","16:18"],"end":["09:19","16:19"],"p":["20024","20030","20023","20029"]},{"t":["09:19","16:19"],"end":["09:20","16:20"],"p":["20029","20034","20028","20033"]},{"t":["09:20","16:20"],"end":["09:21","16:21"],"p":["20033","20039","20032","20038"]},{"t":["09:21","16:21"],"end":["09:22","16:22"],"p":["20038","20043","20037","20042"]},{"t":["09:22","16:22"],"end":["09:23","16:23"],"p":["20042","20045","20041","20044"]},{"t":["09:23","16:23"],"end":["09:24","16:24"],"p":["20044","20045","20039","20040"]},{"t":["09:24","16:24"],"end":["09:25","16:25"],"p":["20040","20041","20033","20034"]},{"t":["09:25","16:25"],"end":["09:26","16:26"],"p":["20034","20035","20030","20031"]},{"t":["09:26","16:26"],"end":["09:27","16:27"],"p":["20031","20037","20031","20036"]},{"t":["09:27","16:27"],"end":["09:28","16:28"],"p":["20036","20041","20035","20040"]},{"t":["09:28","16:28"],"end":["09:29","16:29"],"p":["20040","20044","20039","20043"]},{"t":["09:29","16:29"],"end":["09:30","16:30"],"p":["20043","20047","20042","20046"]},{"t":["09:30","16:30"],"end":["09:31","16:31"],"p":["20046","20055","20040","20047"]},{"t":["09:31","16:31"],"end":["09:32","16:32"],"p":["20047","20049","20040","20047"]},{"t":["09:32","16:32"],"end":["09:33","16:33"],"p":["20047","20048","20019","20022"]},{"t":["09:33","16:33"],"end":["09:34","16:34"],"p":["20022","20028","20015","20026"]},{"t":["09:34","16:34"],"end":["09:35","16:35"],"p":["20026","20034","20022","20026"]}]}],"symbol":"DEMO","minutes":1,"mode":"report","demo":true}</script>
+<script>
+'use strict';
+const data=JSON.parse(document.getElementById('data').textContent), $=id=>document.getElementById(id);
+const text=(id,s)=>$(id).textContent=s;
+const fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:10});
+const options=data.cases, sv=$('chart');
+let active=0,clock=0,at=0;
+text('info',(data.demo?'Fictional data':'Historical data')+'   /   '+data.mode+'   /   '+options.length+' candidate'+(options.length===1?'':'s'));
+text('instrument',data.symbol+'   /   '+data.minutes+' min');
+function element(name,attrs,value){
+ const e=document.createElementNS('http://www.w3.org/2000/svg',name);
+ for(const [k,v] of Object.entries(attrs)) e.setAttribute(k,v);
+ if(value!==undefined)e.textContent=value;
+ sv.appendChild(e);return e;
+}
+function draw(){
+ if(!options.length)return;
+ const {pos:p,bars,row:r}=options[active],visible=bars.slice(0,at+1);
+ const w=sv.clientWidth,h=sv.clientHeight;
+ if(!w||!h)return;
+ sv.replaceChildren();sv.setAttribute('viewBox',[0,0,w,h].join(' '));
+ const prices=visible.flatMap(b=>b.p.map(Number)).concat([+r.swept_level,+r.internal_swing]);
+ const top=Math.max(...prices),bottom=Math.min(...prices),span=top-bottom||1;
+ const width=w-82,dx=width/visible.length,bw=Math.min(24,dx*.57);
+ const x=i=>8+dx*(i+.5),y=n=>22+(top-Number(n))/span*(h-60);
+ function line(x1,y1,x2,y2,c,sw=1,dash=''){element('line',{x1,y1,x2,y2,stroke:c,'stroke-width':sw,'stroke-dasharray':dash})}
+ function label(px,py,value,color,anchor='start'){element('text',{x:px,y:py,fill:color,'font-size':11,'text-anchor':anchor},value)}
+ function block(i,j,a,b,fill,stroke){element('rect',{x:x(i)-dx*.46,y:y(b),width:dx*(j-i+.92),height:Math.max(1,y(a)-y(b)),fill,stroke,rx:2})}
+ const raw=span/5,pow=10**Math.floor(Math.log10(raw)),tick=([1,2,2.5,5,10].find(t=>t>=raw/pow)||10)*pow;
+ for(let i=0;i<9;i++){
+   const value=(Math.ceil(bottom/tick)+i)*tick;if(value>top)break;
+   line(6,y(value),w-72,y(value),'#e2e9ed');label(w-65,y(value)+4,fmt(value),'#647884');
+ }
+ if(at>=p.ready&&p.first!==null)block(p.first,p.last,r.ob_low,r.ob_high,'#fff4da','#edcb85');
+ if(at>=p.fvg)block(p.fvg-2,at,r.gap_low,r.gap_high,'#dce8ff','#94b5ed');
+ line(7,y(r.swept_level),w-72,y(r.swept_level),'#677b89',1.4,'5 4');
+ const skip=Math.max(1,Math.ceil(55/dx));
+ visible.forEach((b,i)=>{
+   const [o,hi,lo,c]=b.p.map(Number),color=c>=o?'#0a8476':'#c65346';
+   line(x(i),y(hi),x(i),y(lo),color,1.5);
+   element('rect',{x:x(i)-bw/2,y:Math.min(y(o),y(c)),width:bw,height:Math.max(1.5,Math.abs(y(o)-y(c))),fill:color,rx:1});
+   if((at-i)%skip===0&&x(i)>20)label(x(i),h-11,b.t[clock],'#536977','middle');
+ });
+ if(at>=p.ready&&p.first!==null){
+   const oy=y(r.ob_open);
+   line(x(p.first)-dx*.38,oy,w-71,oy,'#aa5a06',2,'6 4');
+   element('rect',{x:w-72,y:oy-10,width:72,height:20,fill:'#975309',rx:4});
+   label(w-36,oy+4,fmt(r.ob_open),'white','middle');
+   if(p.obTouch!==null&&at>=p.obTouch)element('circle',{cx:x(p.obTouch),cy:oy,r:5,fill:'#fff',stroke:'#975309','stroke-width':2.4});
+ }
+ const cursor=element('line',{y1:9,y2:h-31,stroke:'#7196aa','stroke-dasharray':'3 4',visibility:'hidden'});
+ function inspect(i){
+   const b=visible[i],pr=b.p.map(fmt);
+   text('prices',b.t[clock]+'   O '+pr[0]+'   H '+pr[1]+'   L '+pr[2]+'   C '+pr[3]);
+ }
+ sv.onpointermove=e=>{
+    const i=Math.max(0,Math.min(at,Math.floor((e.clientX-sv.getBoundingClientRect().left-8)/dx)));
+    cursor.setAttribute('x1',x(i));cursor.setAttribute('x2',x(i));cursor.setAttribute('visibility','visible');inspect(i);
+ };
+ sv.onpointerleave=()=>{cursor.setAttribute('visibility','hidden');inspect(at)};
+ inspect(at);
+}
+function update(){
+ const {pos:p,row:r,bars}=options[active],ready=at>=p.ready,seen=ready&&p.first!==null;
+ const side=r.direction==='bullish'?'Bullish':'Bearish';
+ text('side',side+'   /   '+(clock?'Kigali':'New York'));
+ text('time',bars[at].end[clock]+' close');
+ $('slider').value=at;$('back').disabled=at===p.sweep;$('forward').disabled=at===p.end;
+ $('ny').setAttribute('aria-pressed',String(!clock));$('rw').setAttribute('aria-pressed',String(!!clock));
+ text('swing',fmt(r.internal_swing));text('swept',fmt(r.swept_level));
+ text('opening',seen?fmt(r.ob_open):'—');
+ text('gap',at>=p.fvg?fmt(r.gap_low)+' – '+fmt(r.gap_high):'—');
+ const touched=p.obTouch!==null&&at>=p.obTouch,met=at>=p.gapTouch;
+ let title='Liquidity swept',note='Watch for a strong close beyond the internal swing at '+fmt(r.internal_swing)+'.';
+ if(at>=p.mss){title='Structure shifted';note='The displacement candle closed at '+fmt(r.mss_price)+', beyond the internal swing.'}
+ if(ready){title='Gap confirmed';note='The gap and the structure shift are both visible. Only later candles can qualify as returns.'}
+ if(touched&&!met){title='Block revisited';note='The candle reached the opening price. The gap has yet to be revisited.'}
+ if(met){title='Gap revisited';note='The price range reached the gap. The block opening price has no confirmed return yet.'}
+ if(touched&&met){title='Both levels revisited';note=p.obTouch===p.gapTouch?'One candle traded at both levels. The candle alone cannot show which level it touched first.':'The two levels were revisited on separate candles. The scanner recorded the later confirmation.'}
+ if(at===p.end&&r.ob_status==='invalidated'){title='Block invalidated';note='The FVG qualified independently. The block failed its far-wick rule.'}
+ text('headline',title);text('note',note);
+ let desc='The block is evaluated once the structure shift and the gap are both confirmed.';
+ if(ready&&!seen)desc='No complete opposing run was available at the extreme. The gap is evaluated separately.';
+ if(seen){
+   desc=r.ob_candles+(r.ob_candles===1?' candle':' candles')+' from '+bars[p.first].t[clock]+' formed the highlighted run. Its first open sits '+(r.ob_open_in_fvg?'inside':'outside')+' the gap.';
+   if(r.ob_status==='unconfirmed')desc+=' The shift did not clear that price.';
+ }
+ text('explain',desc);
+ for(const b of $('steps').children)b.setAttribute('aria-pressed',String(+b.value===at));
+ draw();
+}
+function go(i){at=i;update()}
+function select(i){
+ active=i;const {pos:p,bars}=options[i];$('cases').selectedIndex=i;
+ $('prev').disabled=i===0;$('next').disabled=i===options.length-1;
+ $('slider').min=p.sweep;$('slider').max=p.end;
+ const events=[[p.sweep,'Sweep'],[p.mss,'Structure shift'],[p.ready,'Gap + shift'],[p.gapTouch,'Gap return'],[p.obTouch,'Block return']];
+ const grouped=new Map();
+ for(const [n,name] of events)if(n!==null)grouped.set(n,grouped.has(n)?(n===p.ready?'Gap + shift':'Both returns'):name);
+ $('steps').replaceChildren();
+ for(const [n,name] of [...grouped].sort((a,b)=>a[0]-b[0])){
+   const button=document.createElement('button');button.value=n;button.onclick=()=>go(n);
+   for(const v of [name,bars[n].end[clock]]){const s=document.createElement('span');s.textContent=v;button.append(s)}
+   $('steps').appendChild(button);
+ }
+ go(p.end);
+}
+if(!options.length){$('grid').hidden=$('nav').hidden=true;$('empty').hidden=false}
+else{
+ options.forEach(({row:r},i)=>$('cases').add(new Option((i+1)+'  /  '+r.candidate_close_ny.slice(0,10)+'  ·  '+r.direction+' '+r.candidate_close_ny.slice(11,16)+' NY',i)));
+ $('cases').onchange=e=>select(e.target.selectedIndex);$('prev').onclick=()=>select(active-1);$('next').onclick=()=>select(active+1);
+ $('slider').oninput=e=>go(+e.target.value);$('back').onclick=()=>go(at-1);$('forward').onclick=()=>go(at+1);
+ function switchClock(v){const current=at;clock=v;select(active);go(current)}
+ $('ny').onclick=()=>switchClock(0);$('rw').onclick=()=>switchClock(1);
+ select(0);window.addEventListener('resize',draw);
+}
+</script>
+</body>
+</html>

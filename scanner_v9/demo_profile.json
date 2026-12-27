@@ -1,0 +1,16 @@
+{
+  "symbol": "DEMO",
+  "currency": "USD",
+  "equity": 10000,
+  "risk_percent": 0.50,
+  "tick_size": 0.25,
+  "tick_value_loss": 1.25,
+  "tick_value_profit": 1.25,
+  "volume_min": 0.01,
+  "volume_step": 0.01,
+  "volume_max": 5.00,
+  "round_trip_cost_per_lot": 2.50,
+  "buffer_ticks": 2,
+  "min_r": 1.00,
+  "exit_weights": [50, 30, 20]
+}

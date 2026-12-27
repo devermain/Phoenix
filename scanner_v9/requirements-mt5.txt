@@ -1,0 +1,2 @@
+# Optional for --source mt5 on Windows x64. The chart script needs no Python packages.
+MetaTrader5==5.0.6231

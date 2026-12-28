@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strategy validation · ICT 2022</title>
+<style>
+:root{--ink:#152f40;--teal:#00786e;--violet:#6558b8;--muted:#546b7a;--line:#d8e2e6;--red:#a8372f;--tint:#ebf6f3}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f3f6f7;font:14px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#102c3d;color:white}
+header>div,main{width:min(1170px,94%);margin:auto}
+header>div,.row,.brand,.tabs,.legend, .stat{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header>div,.row,.stat{justify-content:space-between}
+header>div{padding:15px 0}
+.brand{letter-spacing:.1em;font-weight:750;font-size:13px}
+.brand span{font-weight:450;letter-spacing:.025em;color:#c8d8de;border-left:1px solid #56707e;padding-left:13px}
+#tag{color:#f8d699;font-weight:650;font-size:13px}
+main{padding:24px 0 40px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(25px,3vw,34px);letter-spacing:-.035em;line-height:1.25}
+h2{font-size:19px;letter-spacing:-.022em}
+h3{font-size:16px}
+.sub,small,footer{color:var(--muted);font-size:13px}
+.sub{margin-top:4px}
+.warn{margin:16px 0;padding:10px 15px;background:#fff6e3;border:1px solid #efdbab;border-radius:9px;color:#72470b;font-size:13px}
+.panel{border-radius:14px;border:1px solid var(--line);background:white;margin:16px 0;padding:20px;min-width:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);padding:18px 0}
+.stats>div{padding:0 20px;border-right:1px solid var(--line)}
+.stats>div:last-child{border:0}
+.stats b{font-size:clamp(20px,2.3vw,27px);display:block;letter-spacing:-.03em}
+.stats small{display:block}
+.good,.green{color:var(--teal)}.bad{color:var(--red)}.purple{color:var(--violet)}
+.grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(320px,1fr);gap:24px}
+.grid aside{padding-left:22px;border-left:1px solid var(--line)}
+article{min-width:0}
+.legend{font-size:12px;font-weight:650}
+.legend span:before{display:inline-block;content:"";width:17px;border-top:3px solid currentColor;vertical-align:middle;margin-right:6px}
+.legend .purple:before{border-top-style:dashed}
+#curve{width:100%;display:block;height:225px;overflow:visible;margin:8px 0 0}
+#inspect{min-height:20px;margin:0}
+#cursor{width:100%;accent-color:var(--teal);margin:5px 0 0;cursor:pointer}
+.control,select,button{border:1px solid #bed0d7;border-radius:7px;background:white;font:inherit;color:var(--ink);padding:7px 10px}
+button,select,summary{cursor:pointer}
+button:hover,select:hover{border-color:var(--teal)}
+button[aria-pressed=true]{background:#133c4b;color:white;border-color:#133c4b}
+.tabs{gap:6px}.tabs button{font-size:13px;font-weight:600}
+:focus-visible{outline:3px solid #c58114;outline-offset:3px}
+.scroll{overflow:auto;max-height:365px;margin-top:13px}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;white-space:nowrap}
+th,td{text-align:right;border-bottom:1px solid #e5eaee;padding:9px}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:550;background:#f3f7f8;color:#4b6474;position:sticky;top:0}
+tbody tr:hover{background:#f7fafb}
+tr.active{background:var(--tint);font-weight:650}
+aside th,aside td{padding:7px 4px}
+aside table{margin-top:9px}aside small{display:block;margin-top:10px}
+label{color:var(--muted);font-size:13px;display:inline-flex;align-items:center;gap:6px}
+#strips{display:grid;gap:7px;margin:18px 0}
+.strip{display:flex;gap:1px;border:0;padding:0;height:10px;background:#f0f3f5;border-radius:3px;overflow:hidden}
+.strip div{background:#b1c4ce}.strip div:last-child{background:#6eaaa5}
+.strip.on div{background:#6a8a9a}.strip.on div:last-child{background:var(--teal)}
+#dates{color:var(--muted);font-size:13px;margin-top:12px}
+.picked{background:#eff7f6;border-radius:9px;padding:14px 16px;display:grid;grid-template-columns:minmax(220px,1.45fr) 1fr 1fr;gap:16px;margin:12px 0 22px}
+.picked b{display:block;font-size:16px;letter-spacing:-.02em}
+.picked small{display:block;font-size:12px}
+#ranking td:nth-child(2),#ranking td:nth-child(3),#ranking th:nth-child(2),#ranking th:nth-child(3){text-align:left}
+hr{border:none;border-top:1px solid var(--line);margin:21px 0}
+summary{font-weight:650}
+details p{margin-top:10px;max-width:92ch}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f7f8;padding:12px;border-radius:8px;font-size:12px;max-height:260px;overflow:auto}
+footer{padding:0 2px}
+@media(max-width:940px){.grid{grid-template-columns:1fr}.grid aside{padding:18px 0 0;border-left:0;border-top:1px solid var(--line)}.stats{grid-template-columns:1fr 1fr;row-gap:18px}.stats>div:nth-child(2){border:0}}
+@media(max-width:650px){header>div{gap:6px}.brand span{font-size:12px}.panel{padding:14px}.stats{padding:13px 0}.stats>div{padding:0 11px}.stats small{font-size:11px}.picked{grid-template-columns:1fr 1fr;gap:10px}.picked>div:first-child{grid-column:1/-1}.picked b{font-size:14px}#curve{height:200px}th,td{padding:8px 6px}.row{gap:10px}.tabs{max-height:110px;overflow:auto}#inspect{min-height:38px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand"><svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true" stroke="#63dac4" stroke-width="2"><path d="M5 10v15M16 2v19M27 0v16"/><path stroke-width="6" d="M5 14v7M16 7v9M27 3v8"/></svg>ICT 2022 <span>Research &nbsp;/&nbsp; 08</span></div><div id="tag"></div></div></header>
+<main>
+<div class="row"><div><h1 id="title">Walk-forward validation</h1><p id="summary" class="sub"></p></div><label>Trade clock <select id="zone"><option value="ny">New York</option><option value="kigali">Kigali</option></select></label></div>
+<div class="warn" id="warning"></div>
+<section id="cards" class="stats panel" aria-label="Held-out results"></section>
+<section class="panel grid">
+<article>
+<div class="row"><h2>Test results over time</h2><div class="legend"><span class="green">Selected</span><span class="purple">Baseline</span></div></div>
+<p class="sub" id="axis"></p>
+<svg id="curve" role="img" aria-label="Cumulative net after costs on each test date"></svg>
+<input id="cursor" type="range" aria-label="Inspect a test date" min="0" value="0">
+<p class="sub" id="inspect" aria-live="polite"></p>
+</article>
+<aside><h2>Held-out comparison</h2>
+<table><thead><tr><th>Metric</th><th class="green">Selected</th><th class="purple">Baseline</th></tr></thead><tbody id="totals"></tbody></table>
+<small id="benchmark"></small></aside>
+</section>
+<section class="panel">
+<div class="row"><h2>How each choice was made</h2><div class="tabs" id="blocks" aria-label="Test block"></div></div>
+<p class="sub" id="process"></p>
+<div id="strips" aria-hidden="true"></div>
+<p id="dates"></p>
+<div class="picked" id="choice" aria-live="polite"></div>
+<div class="row"><div><h3>Training rankings</h3><p class="sub" id="eligible"></p></div>
+<div class="tabs"><label>Window <select id="window"><option value="">All</option></select></label>
+<label>Show <select id="filter"><option value="all">All trials</option><option value="yes">Eligible</option><option value="no">Excluded</option></select></label></div></div>
+<div class="scroll" tabindex="0" aria-label="Training leaderboard"><table id="ranking">
+<thead><tr><th>Rank</th><th>Setup</th><th>NY window</th><th>Entry</th><th>Stop</th><th>Closed</th><th>Win %</th><th>Mean R</th><th>Net</th><th>Max drawdown</th><th>Decision</th></tr></thead><tbody id="ranks"></tbody></table></div>
+<hr>
+<div class="row"><div><h3>Test journal</h3><p id="scope" class="sub"></p></div><div class="tabs" id="roles"><button id="chosen">Selected</button><button id="base">Baseline</button></div></div>
+<div class="scroll" tabindex="0" aria-label="Test trades"><table><thead><tr><th id="clock">Signal</th><th>Side</th><th>Fill</th><th>Stop</th><th>Lots</th><th>Targets hit</th><th>Outcome</th><th>Net</th><th>R</th><th>Balance</th></tr></thead><tbody id="journal"></tbody></table></div>
+</section>
+<details class="panel"><summary>Method, assumptions and coverage</summary>
+<p id="method"></p>
+<p>Each block uses only earlier sessions to set the rules. The selected configuration stays fixed during its test. That test may enter a later training period. A flat block contributes zero when nothing qualifies. Changing the grid after seeing these outcomes calls for new, untouched dates.</p>
+<p>R measures net profit or loss relative to planned cash risk. Closed trades alone update the balance. Drawdown measures the largest drop from a prior closed balance peak. The baseline keeps the first configuration throughout. Each account uses its own independent replay with the same fixed sizing equity.</p>
+<p id="coverage"></p><pre id="details"></pre>
+</details>
+<footer>Offline simulation only. The results depend on assumed fills and costs. Session dates and strategy windows use New York time.</footer>
+</main>
+<script id="data" type="application/json">__VALIDATION__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), report=JSON.parse($("data").textContent);
+const m=report.meta, design=m.design, folds=report.folds, S=report.selected, B=report.baseline;
+const trials=new Map(m.grid.map(t=>[t.id,t])), currency=m.currency;
+const fmt=(v,n=2,sign=false)=>v==null?"—":Number(v).toLocaleString("en-US",{minimumFractionDigits:n,maximumFractionDigits:n,signDisplay:sign?"exceptZero":"auto"});
+const cash=v=>fmt(v,2,true), color=v=>Number(v)>0?"good":Number(v)<0?"bad":"";
+function el(name,txt,cls){const n=document.createElement(name);n.textContent=txt??"";if(cls)n.className=cls;return n}
+function set(id,txt){$(id).textContent=txt}
+function row(id,values,cls=""){const tr=el("tr","",cls);for(const value of values)tr.append(el("td",value));$(id).append(tr);return tr}
+function note(id,txt,n){const cell=el("td",txt,"sub");cell.colSpan=n;const tr=el("tr");tr.append(cell);$(id).append(tr)}
+function box(id,title,main,foot,cls=""){const div=el("div");div.append(el("small",title),el("b",main,cls),el("small",foot));$(id).append(div)}
+function short(day){return new Date(day+"T12:00:00Z").toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"})}
+function describe(t){return t.window+" NY · "+t.entry+" · "+(t.stop==="fixed"?"fixed stop":"break-even")}
+function press(button,yes){button.setAttribute("aria-pressed",String(yes))}
+function span(p){return p.first+" to "+p.last}
+set("tag",m.demo?"Fictional data  /  Software check":"Offline simulation  /  "+m.symbol);
+if(folds.length===1)set("title","Chronological holdout");
+set("summary",m.symbol+"  ·  "+m.calendar.length+" sessions  ·  "+m.grid.length+" configurations  ·  "+folds.length+" test block"+(folds.length>1?"s":"")+"  ·  "+currency);
+set("warning",m.warnings.join("  "));$("warning").hidden=!m.warnings.length;
+box("cards","Selected net · "+currency,cash(S.net),S.closed+" closed trades",color(S.net));
+box("cards","Baseline net · "+currency,cash(B.net),B.closed+" closed trades",color(B.net));
+box("cards","Net difference",cash(report.difference),"Selected minus baseline",color(report.difference));
+box("cards","Mean R per trade",fmt(S.expectancy_r,3,true),S.wins+" wins · "+S.losses+" losses · "+S.flat+" flat");
+for(const [title,key,format] of [["Closed trades","closed",String],["Win rate","win_pct",v=>v==null?"—":fmt(v,1)+"%"],["Mean R","expectancy_r",v=>fmt(v,3,true)],["Profit factor","profit_factor",v=>fmt(v)],["Costs","costs",v=>fmt(v)],["Max drawdown","max_drawdown",v=>fmt(v)],["Longest loss streak","max_loss_streak",String]])
+ row("totals",[title,format(S[key]),format(B[key])]);
+const base=trials.get(m.baseline);
+set("benchmark","Baseline · "+base.label+" · "+describe(base));
+set("axis","Cumulative net after costs in "+currency+" by New York session. Move the slider to inspect a day.");
+set("process","Gray marks training dates. Teal marks the next test. Rankings use only the gray period.");
+set("method","A trial needs "+design.min_trades+" closed trades, a positive "+(design.objective==="net"?"net result":"mean R")+" and no incomplete replays. Ties favor smaller drawdown, then more trades, then grid order. There is no replacement after seeing test results.");
+set("coverage",m.coverage+" NY · "+m.expected_bars+" required bars per date · "+Object.keys(m.excluded).length+" dates excluded. Dates missing entirely from the export cannot be detected.");
+set("details",JSON.stringify({settings:design,profile:m.profile,completedBars:m.bar_count,excludedDateBarCounts:m.excluded,ohlc_sha256:m.ohlc_sha256},null,2));
+for(const w of new Set(m.grid.map(t=>t.window)))$("window").add(new Option(w,w));
+const dates=m.calendar.slice(folds[0].train.sessions);
+function series(ledger){
+ const end=new Map();for(const r of ledger)if(r.status==="closed")end.set(r.signal_ny.slice(0,10),Number(r.balance)-Number(m.profile.equity));
+ const values=[0];for(const date of dates)values.push(end.get(date)??values[values.length-1]);return values
+}
+const lines=[series(report.journal),series(report.reference)];
+$("cursor").max=dates.length;$("cursor").value=dates.length;
+const svg=$("curve");
+function shape(name,attrs,txt){const n=document.createElementNS("http://www.w3.org/2000/svg",name);
+ for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);
+ if(txt!=null)n.textContent=txt;svg.append(n);return n}
+function draw(){
+ svg.replaceChildren();
+ const w=Math.max(svg.clientWidth,235),h=svg.clientHeight||215;
+ svg.setAttribute("viewBox","0 0 "+w+" "+h);
+ let hi=0,lo=0;
+ for(const line of lines)for(const v of line){hi=Math.max(hi,v);lo=Math.min(lo,v)}
+ if(hi===lo){hi=1;lo=-1}
+ const unit=Math.pow(10,Math.floor(Math.log10((hi-lo)/4)));
+ const step=[1,2,2.5,5,10].map(x=>x*unit).find(x=>x>=(hi-lo)/4)||10*unit;
+ hi=Math.ceil(hi/step)*step;lo=Math.floor(lo/step)*step;
+ const ticks=new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:Math.max(1,Math.min(6,1-Math.floor(Math.log10(step))))});
+ const left=Math.max(39,Math.max(ticks.format(hi).length,ticks.format(lo).length)*7+10);
+ const x=i=>left+(w-left-18)*i/dates.length,y=v=>12+(hi-v)*(h-40)/(hi-lo);
+ const label=(x,y,txt,anchor)=>shape("text",{x,y,fill:"#516978","font-size":11,"text-anchor":anchor},txt);
+ for(let i=0;i<=Math.round((hi-lo)/step);i++){
+  const num=lo+i*step;
+  shape("line",{x1:left,y1:y(num),x2:w-18,y2:y(num),stroke:Math.abs(num)<step/100?"#9db2bc":"#e3eaed"});
+  label(left-7,y(num)+4,ticks.format(Math.abs(num)<step/100?0:num),"end")
+ }
+ const count=Math.min(dates.length,Math.max(1,Math.floor((w-left)/80)));
+ for(let i=0;i<=count;i++){let j=Math.round(i*dates.length/count);
+  label(x(j),h-6,j?short(dates[j-1]):"Start",i===0?"start":i===count?"end":"middle")}
+ for(const f of folds.slice(1)){const pos=x(f.train.sessions-folds[0].train.sessions);
+ shape("line",{x1:pos,x2:pos,y1:12,y2:h-28,stroke:"#aebfc7","stroke-dasharray":"3 4"})}
+ const at=Number($("cursor").value);
+ shape("line",{x1:x(at),x2:x(at),y1:12,y2:h-28,stroke:"#526d79","stroke-dasharray":"3 3"});
+ for(const j of [1,0]){
+  const values=lines[j],c=j?"#6558b8":"#00786e";
+  shape("polyline",{points:values.map((v,i)=>x(i)+","+y(v)).join(" "),stroke:c,"stroke-width":2.6,"stroke-linejoin":"round","stroke-dasharray":j?"6 4":"none",fill:"none"});
+  shape("circle",{cx:x(at),cy:y(values[at]),r:j?5:4,fill:c,stroke:"white","stroke-width":1.5})
+ }
+ set("inspect",(at?dates[at-1]:"Start")+"   ·   Selected "+cash(lines[0][at])+"   ·   Baseline "+cash(lines[1][at]));
+ svg.onpointermove=e=>{const p=e.clientX-svg.getBoundingClientRect().left;const idx=Math.max(0,Math.min(dates.length,Math.round((p-left)*dates.length/(w-left-18))));
+ if(Number($("cursor").value)!==idx){$("cursor").value=idx;draw()}}
+}
+let index=0,role="journal";
+for(const [i,f] of folds.entries()){
+ const b=el("button","Block "+f.fold);b.onclick=()=>{index=i;block()};$("blocks").append(b);
+ const strip=el("div","","strip");for(const p of [f.train,f.test]){const a=el("div");a.style.width=(p.sessions/m.calendar.length*100)+"%";strip.append(a)}$("strips").append(strip)
+}
+function ranks(){
+ const f=folds[index];$("ranks").replaceChildren();
+ for(const r of f.training){
+  const t=trials.get(r.id),s=r.stats,filter=$("filter").value;
+  if($("window").value&&$("window").value!==t.window)continue;
+  if((filter==="yes"&&!r.rank)||(filter==="no"&&r.rank))continue;
+  row("ranks",[r.rank??"—",t.label,t.window,t.entry,t.stop==="fixed"?"fixed":"break-even",s.closed,fmt(s.win_pct,1),fmt(s.expectancy_r,3,true),cash(s.net),fmt(s.max_drawdown),r.rank===1?"Selected":r.reason],r.rank===1?"active":"")
+ }
+ if(!$("ranks").children.length)note("ranks","No trials match these filters.",11);
+ $("ranking").parentNode.scrollTop=0
+}
+function journal(){
+ const f=folds[index], zone=$("zone").value;
+ press($("chosen"),role==="journal");press($("base"),role==="reference");
+ set("clock",zone==="ny"?"Signal · NY":"Signal · Kigali");
+ set("scope","Block "+f.fold+"  ·  "+span(f.test)+" NY  ·  Balances include earlier test blocks.");
+ $("journal").replaceChildren();
+ for(const r of report[role].filter(r=>r.fold===f.fold)){
+  row("journal",[r["signal_"+zone].slice(0,16).replace("T","  "),r.direction,r.fill_price??"—",r.initial_stop??"—",r.planned_lots,r.reached,r.reason.replaceAll("_"," "),cash(r.net),fmt(r.net_r,3,true),fmt(r.balance)])
+ }
+ if(!$("journal").children.length)note("journal",role==="journal"&&!f.chosen?"No trial qualified. The selected account stayed flat.":"No signals in this test block.",10)
+}
+function block(){
+ const f=folds[index],t=trials.get(f.chosen);
+ Array.from($("blocks").children).forEach((n,i)=>press(n,i===index));
+ Array.from($("strips").children).forEach((n,i)=>n.classList.toggle("on",i===index));
+ set("dates","Trained on "+span(f.train)+"  ·  Tested on "+span(f.test)+"  ·  New York dates");
+ $("choice").replaceChildren();
+ box("choice","Frozen choice",t?t.label:"No eligible trial",t?describe(t):"Stay flat");
+ const train=f.training[0].stats;
+ box("choice","Training · "+f.train.sessions+" days",t?fmt(train.expectancy_r,3,true)+" R / trade":"—",t?train.closed+" trades · "+cash(train.net)+" "+currency:"No selection");
+ box("choice","Test · "+f.test.sessions+" days",cash(f.selected.net)+" "+currency,f.selected.closed+" trades · Baseline "+cash(f.baseline.net),color(f.selected.net));
+ set("eligible",f.eligible+" of "+f.training.length+" eligible · Ranked by "+(design.objective==="net"?"net after costs":"mean R")+" · Minimum "+design.min_trades+" closed trades");
+ ranks();journal()
+}
+$("zone").onchange=journal;$("filter").onchange=$("window").onchange=ranks;
+$("chosen").onclick=()=>{role="journal";journal()};$("base").onclick=()=>{role="reference";journal()};
+$("cursor").oninput=draw;window.addEventListener("resize",draw);
+block();draw();
+</script>
+</body>
+</html>

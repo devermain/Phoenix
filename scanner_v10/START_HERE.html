@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ICT 2022 • Demo execution test</title>
+<style>
+*{box-sizing:border-box}
+body{--ink:#152d3e;--green:#006855;--rust:#9a4123;--faint:#d8e2e4;--gray:#4c6473;margin:0;background:#f3f6f5;color:var(--ink);font:15px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#102d3d;color:#fff}
+header>div,main{width:min(1080px,92%);margin:auto}
+header>div,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header>div{padding:18px 0;letter-spacing:.08em;font-size:12px;font-weight:700}
+header span{color:#80dfc6}main{padding:28px 0 50px}h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,4vw,39px);letter-spacing:-.04em;line-height:1.23}h2{font-size:20px;letter-spacing:-.02em}h3{font-size:15px}
+p,small,footer{color:var(--gray)}p{margin:6px 0 0}small{font-size:13px}.sub{max-width:73ch}
+.grid{display:grid;grid-template-columns:1.12fr 1fr;gap:18px;margin:21px 0}
+section{background:white;border:1px solid var(--faint);border-radius:15px;padding:21px;min-width:0}
+.badge{font:600 12px system-ui,sans-serif;background:#dff4ed;color:var(--green);padding:6px 10px;border-radius:6px}
+nav{border-bottom:1px solid var(--faint);margin:20px 0 18px;gap:6px;justify-content:flex-start}
+label{cursor:pointer;padding:10px 12px;font-size:14px;font-weight:650;border-bottom:3px solid transparent;color:var(--gray)}
+input{position:absolute;opacity:0;width:1px;height:1px}
+#low:checked~nav label[for=low],#high:checked~nav label[for=high]{color:var(--ink);border-color:var(--green)}
+#low:focus-visible~nav label[for=low],#high:focus-visible~nav label[for=high]{outline:3px solid #d09a33}
+#low:checked~.high,#high:checked~.low{display:none}
+b.green,.green{color:var(--green)}.rust{color:var(--rust)}
+.big{display:block;font-size:28px;letter-spacing:-.03em;line-height:1.25}
+dl{margin:14px 0 11px}dl>div{display:flex;justify-content:space-between;flex-wrap:wrap;gap:7px;padding:8px 0;border-bottom:1px solid #e7edec}
+dd{font-weight:650;margin:0}dt{color:var(--gray)}
+svg{display:block;width:100%;height:auto;margin:12px 0}
+.axis{font-size:13px;fill:#425e70}.axis .level{font-size:15px;font-weight:700}.axis .entry{fill:#163547}.axis .goal{fill:#006855}.axis .stop{fill:#9a4123}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin:16px 0}
+code,pre{font:13px/1.6 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}pre{padding:13px 15px;white-space:pre-wrap;background:#102d3d;color:#cbfaec;border-radius:8px}
+footer{font-size:13px;margin:19px 0 0}section+section{margin-top:0}
+@media(max-width:800px){.grid,.steps{grid-template-columns:1fr}.grid{gap:13px}section{padding:16px}.steps{gap:16px}.sub{font-size:14px}}
+</style>
+</head>
+<body>
+<header><div><strong>ICT 2022 &nbsp; / &nbsp; 10</strong><span>DEMO EXECUTION &nbsp; · &nbsp; OFFLINE EXAMPLE</span></div></header>
+<main>
+<h1>From a signal to two exits</h1>
+<p class="sub">Inspect a synthetic buy setup in the simulated broker test. Change the cost assumption to see when the order is rejected. This page has no connection to MT5.</p>
+<div class="grid">
+<section>
+<div class="row"><h2>US100.F &nbsp;·&nbsp; M1</h2><span class="badge">Synthetic buy</span></div>
+<p>09:35 New York &nbsp;·&nbsp; Confirmed retest</p>
+<svg viewBox="0 0 435 305" role="img" aria-label="Price levels from the simulated buy, stop 20017.50, entry 20042.50, first target 20064, final target 20078.">
+<g class="axis">
+<rect x="9" y="26" width="413" height="142" fill="#e5f5ef" rx="5"/>
+<rect x="9" y="168" width="413" height="100" fill="#fcf0e9" rx="5"/>
+<path d="M9 26H422M9 82H422" stroke="#228d74" stroke-dasharray="5 3"/>
+<path d="M9 168H422" stroke="#163547" stroke-width="2"/>
+<path d="M9 268H422" stroke="#a74927" stroke-width="1.5"/>
+<g class="level goal"><text x="20" y="48">TP2</text><text x="409" y="48" text-anchor="end">20,078.00</text>
+<text x="20" y="104">TP1</text><text x="409" y="104" text-anchor="end">20,064.00</text></g>
+<g class="level entry"><text x="20" y="157">Simulated entry</text><text x="409" y="157" text-anchor="end">20,042.50</text></g>
+<text x="20" y="219">25 points to the stop</text>
+<g class="level stop"><text x="20" y="257">Stop-loss</text><text x="409" y="257" text-anchor="end">20,017.50</text></g>
+<text x="10" y="293">Illustrative levels in index points</text>
+</g></svg>
+<p>The adverse extreme was 20,018.00. A buffer of two 0.25-point ticks sets the stop. The first two eligible liquidity levels supply the targets.</p>
+</section>
+<section>
+<h2>Would it pass the cost check?</h2>
+<p>The test uses a fictional $10,000 account, 0.25% risk and a $1 value per point per lot.</p>
+<input type="radio" id="low" name="fees" checked>
+<input type="radio" id="high" name="fees">
+<nav aria-label="Round-trip costs per lot"><label for="low">$0.25 per lot</label><label for="high">$2.50 per lot</label></nav>
+<div class="low">
+<strong class="big green">2 simulated fills</strong>
+<dl>
+<div><dt>Maximum risk</dt><dd>$25.00</dd></div>
+<div><dt>Modeled stop loss</dt><dd>$24.94</dd></div>
+<div><dt>TP1 / TP2 size</dt><dd>0.47 / 0.48 lots</dd></div>
+<div><dt>Net if both targets fill</dt><dd>$26.43</dd></div>
+</dl>
+<p>The combined projected reward exceeds the modeled loss. The fake broker confirmed both entries with a stop and a separate target on each.</p>
+</div>
+<div class="high">
+<strong class="big rust">Order skipped</strong>
+<dl>
+<div><dt>Maximum risk</dt><dd>$25.00</dd></div>
+<div><dt>Modeled stop loss</dt><dd>$24.80</dd></div>
+<div><dt>Proposed TP1 / TP2 size</dt><dd>0.43 / 0.44 lots</dd></div>
+<div><dt>Net if both targets fill</dt><dd>$22.26</dd></div>
+</dl>
+<p>The proposed reward falls below the modeled loss. The EA stops before submission. The default $2.50 input is a placeholder to verify for your demo account.</p>
+</div>
+</section>
+</div>
+<section>
+<h2>Connect in preview first</h2>
+<div class="steps">
+<div><h3>1 &nbsp; Keep both feeds</h3><p>Keep ICT9Feed on US100.F M1 and US500.F M1 in the same HFM demo terminal.</p></div>
+<div><h3>2 &nbsp; Add one Expert Advisor</h3><p>Copy ICT10Demo.ex5 to MQL5\Experts in the MT5 data folder. Refresh Navigator. Attach it only to US100.F M1 with Algo Trading off.</p></div>
+<div><h3>3 &nbsp; Verify the connection</h3><p>Open PowerShell in the extracted project folder. Check both feeds and confirm the EA reports PREVIEW before starting the monitor.</p></div>
+</div>
+<pre>python -B demo10.py check
+python -B demo10.py run</pre>
+<p>Press Ctrl+C to stop. Read <b>MILESTONE_10.md</b> before enabling any demo orders. Preview leaves your account untouched.</p>
+</section>
+<footer>All example amounts are USD. Modeled risk includes two ticks of entry allowance and two extra stop ticks. Price gaps and actual costs can change realized loss. The mock results demonstrate execution logic only.</footer>
+</main>
+</body>
+</html>

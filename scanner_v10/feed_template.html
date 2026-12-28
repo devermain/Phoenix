@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ICT 2022 · Closed-candle monitor</title>
+<style>
+*{box-sizing:border-box}
+:root{--navy:#102f40;--sub:#526978;--green:#007569;--line:#d8e3e7}
+body{margin:0;background:#f2f6f7;color:var(--navy);font:14px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:var(--navy);color:white}
+header>div,main{width:min(1160px,94%);margin:auto}
+.row,.brand,.tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.row{justify-content:space-between}header .row{padding:17px 0}
+.brand{letter-spacing:.1em;font-size:13px;font-weight:750}.brand span{color:#c4d4dd;border-left:1px solid #60808c;padding-left:12px;font-weight:500;letter-spacing:.02em}
+header b{color:#f7d691;font-size:13px}
+main{padding:25px 0 40px}h1,h2,p{margin:0}h1{font-size:clamp(25px,3vw,34px);letter-spacing:-.035em;line-height:1.25}
+h2{font-size:19px;letter-spacing:-.02em}.sub,small,footer{color:var(--sub);font-size:13px}.sub{margin-top:6px}
+.note{padding:11px 14px;background:#fff6e1;color:#704a0d;border:1px solid #ebdcad;border-radius:9px;margin:17px 0;font-size:13px}
+.cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,435px),1fr))}
+article,section{border-radius:14px;border:1px solid var(--line);background:white;padding:20px;min-width:0}
+article svg{display:block;width:100%;margin:11px 0 16px}text{font:12px system-ui;fill:var(--sub)}
+.prices{margin-top:9px;color:var(--sub);font-size:13px}.prices strong{font-size:25px;letter-spacing:-.025em;color:var(--navy)}
+.last{padding:12px 0 0;border-top:1px solid var(--line)}.last small{display:block;font-size:12px;margin-bottom:2px}
+.tag{display:inline-block;color:#006358;background:#e4f4ef;font-size:12px;font-weight:650;padding:4px 8px;border-radius:6px}
+.warn{color:#824e0e;background:#fff1d6}.bullish{color:var(--green);font-weight:650}.bearish,.error{color:#b44334;font-weight:650}
+.error{margin:1.5em 0}.legend{color:var(--sub);font-size:12px;margin:12px 2px 18px}.legend:before{content:"";display:inline-block;background:#5844a8;width:8px;height:8px;border-radius:50%;margin-right:7px}
+section{margin:0 0 16px}.scroll{overflow:auto;max-height:430px;margin-top:14px}
+table{width:100%;font-size:13px;border-spacing:0;white-space:nowrap}
+th,td{text-align:left;border-bottom:1px solid #e5eaee;padding:11px 9px;vertical-align:top}
+th{font-weight:600;color:var(--sub);position:sticky;top:0;background:#f2f6f7}summary{cursor:pointer;color:var(--green);font-weight:600}
+details div{white-space:normal;min-width:200px;max-width:300px;font-size:12px;margin-top:8px;color:var(--sub);line-height:1.7}
+footer{max-width:94ch}
+button,label{font:inherit;padding:7px 11px;cursor:pointer;color:var(--navy);background:white;border-radius:7px;border:1px solid #b7cbd2}
+.tools{font-size:13px;gap:5px}
+input[type=radio]{position:absolute;opacity:0;width:1px;height:1px}
+#ny:checked~main .rw,#rw:checked~main .ny,.demo .live-only{display:none}
+#ny:checked~main label[for=ny],#rw:checked~main label[for=rw]{background:#153e50;border-color:#153e50;color:white}
+#ny:focus-visible~main label[for=ny],#rw:focus-visible~main label[for=rw],button:focus-visible{outline:3px solid #e09919}
+@media(max-width:600px){main{padding-top:20px}.brand{font-size:12px}header .row{gap:5px}.row{gap:7px}article,section{padding:14px}.prices strong{font-size:21px}td,th{padding:9px 7px}.cards{gap:12px}}
+</style>
+</head>
+<body class="@@mode@@" data-stamp="@@timestamp@@">
+<header><div class="row"><div class="brand"><svg width="32" height="24" viewBox="0 0 34 26" aria-hidden="true" stroke="#66ddc5" stroke-width="2"><path d="M5 10v15M16 2v19M27 0v16"/><path stroke-width="6" d="M5 14v7M16 7v9M27 3v8"/></svg>ICT 2022 <span>Monitor &nbsp;/&nbsp; 09</span></div><b>@@title@@ &nbsp;·&nbsp; Read only</b></div></header>
+<input type="radio" id="ny" name="clock" checked><input type="radio" id="rw" name="clock">
+<main>
+<div class="row"><div><h1>Closed-candle monitor</h1><p class="sub">@@setup@@ &nbsp;·&nbsp; M@@minutes@@ &nbsp;·&nbsp; @@window@@ New York &nbsp;·&nbsp; Updated @@clock@@</p></div>
+<div class="tools"><label for="ny">New York</label><label for="rw">Kigali</label><button type="button" class="live-only" id="reload">Refresh</button><label class="live-only"><input type="checkbox" id="follow"> Every 10s</label></div></div>
+<p class="note">@@message@@ <b class="live-only" id="age"></b></p>
+<div class="cards">@@cards@@</div>
+<p class="legend">The violet marker shows the last confirmation if it falls within the chart. Each chart shows up to 40 consecutive closed bars.</p>
+<section>
+<div class="row"><h2>Confirmation journal</h2><small>Latest 100 records · Newest first</small></div>
+<p class="sub">On-time setups arrived within @@delay@@ seconds of the latest close. Catch-up records were logged after a delay.</p>
+<div class="scroll" tabindex="0" aria-label="Confirmation journal"><table><thead><tr><th>Close · <span class="ny">NY</span><span class="rw">Kigali</span></th><th>Symbol</th><th>Direction</th><th>Detection</th><th>Price</th><th>Zone</th><th>Evidence</th></tr></thead><tbody>@@table@@</tbody></table></div>
+</section>
+<footer>Times refer to candle closes. Chart tooltips use UTC. Each entry records a historical observation. Any displayed plan uses supplied assumptions. The scanner cannot submit or change orders.</footer>
+</main>
+<script>
+if(document.body.classList.contains("monitor")){
+ const q=id=>document.getElementById(id);
+ const age=()=>{const n=Math.floor(Date.now()/1000)-Number(document.body.dataset.stamp);
+ q("age").textContent=n>30?"Snapshot is stale. Refresh to check the monitor.":n<0?"Check the computer clock.":"Saved "+n+" seconds ago."};
+ const saved=new URLSearchParams(location.hash.slice(1));
+ q("follow").checked=saved.get("follow")==="yes";
+ q(saved.get("tz")==="rw"?"rw":"ny").checked=true;
+ const update=()=>{location.hash=new URLSearchParams({tz:q("rw").checked?"rw":"ny",follow:q("follow").checked?"yes":"no"}).toString()};
+ for(const name of ["ny","rw","follow"])q(name).onchange=update;
+ q("reload").onclick=()=>location.reload();age();setInterval(age,1000);
+ setInterval(()=>{if(q("follow").checked&&!document.querySelector("details[open]"))location.reload()},10000);
+}
+</script>
+</body>
+</html>
